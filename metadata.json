@@ -1,0 +1,6 @@
+{
+  "name": "حدّاق داتا — مستخرج بيانات الصيد والرحلات البحرية",
+  "description": "أداة ذكية لاستخراج وهيكلة إعلانات رحلات القوارب ومحادق الصيد في السعودية من منصات التواصل إلى صيغة JSON منظمة مع روابط واتساب وإحداثيات GPS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
