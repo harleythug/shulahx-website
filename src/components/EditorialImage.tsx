@@ -19,12 +19,12 @@ export function EditorialImage({
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-zinc-900 text-zinc-200 p-8 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#22262F] text-[#F3F4F6] p-8 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Flame className="w-7 h-7 text-amber-500 mb-3" strokeWidth={1.5} />
-        <span className="font-serif text-lg tracking-wide text-zinc-100">
+        <Flame className="w-7 h-7 text-[#E5A93C] mb-3" strokeWidth={1.5} />
+        <span className="text-lg font-bold tracking-wide text-[#E5A93C]">
           {fallbackTitle}
         </span>
       </div>

@@ -1,14 +1,25 @@
-export type SiteView =
+export type RouteView =
   | 'home'
-  | 'about'
+  | 'story'
+  | 'story-detail'
+  | 'lessons'
+  | 'lesson-detail'
   | 'projects'
-  | 'transparency'
+  | 'about'
   | 'privacy'
   | 'terms'
+  | 'transparency'
   | 'contact';
+
+export interface ParsedRoute {
+  view: RouteView;
+  stationNumber?: number;
+  lessonSlug?: string;
+}
 
 export const SITE_INFO = {
   brandName: 'شعلة المجهول',
+  motto: 'المثابرة = النجاح',
   domain: 'shulahx.com',
   url: 'https://shulahx.com/',
   email: 'mohamedaq@gmail.com',
@@ -21,77 +32,103 @@ export const SITE_INFO = {
     name: 'مِحداق',
     url: 'https://mihdaq.shulahx.com',
     domain: 'mihdaq.shulahx.com',
+    mobileAppsNotice:
+      'تطبيقات الجوال: قريباً على متجر Google Play ومتجر Apple App Store',
   },
   adsenseClient: 'ca-pub-4876676631020168',
-  adsTxtLine: 'google.com, pub-4876676631020168, DIRECT, f08c47fec0942fa0',
   lastUpdated: 'ديسمبر 2026',
 } as const;
 
 export const SITE_IMAGES = {
+  logoPrimary: '/shulahx_logo.png',
+  logoFallback: '/assets/aistudio/_____________c8362fb4.jpeg',
   heroFlame: '/src/assets/images/hero_flame_editorial_1797084922102.jpg',
-  mihdaqCoast: '/src/assets/images/mihdaq_coastal_horizon_1797084921167.jpg',
+  mihdaqCoast: '/mihdaq_project.jpg',
 } as const;
 
-export const VIEW_META: Record<
-  SiteView,
+export interface NavItem {
+  label: string;
+  path: string;
+  matchViews: RouteView[];
+}
+
+export const HEADER_NAV_ITEMS: NavItem[] = [
+  { label: 'الرئيسية', path: '/', matchViews: ['home'] },
+  { label: 'قصتي', path: '/story', matchViews: ['story', 'story-detail'] },
   {
-    label: string;
-    hash: string;
-    shortDescription: string;
+    label: 'الدروس والمقالات',
+    path: '/lessons',
+    matchViews: ['lessons', 'lesson-detail'],
+  },
+  { label: 'المشاريع', path: '/projects', matchViews: ['projects'] },
+  { label: 'من نحن', path: '/about', matchViews: ['about'] },
+];
+
+export const FOOTER_LEGAL_LINKS: Array<{ label: string; path: string }> = [
+  { label: 'من نحن', path: '/about' },
+  { label: 'سياسة الخصوصية', path: '/privacy' },
+  { label: 'اتصل بنا', path: '/contact' },
+  { label: 'الشروط والأحكام', path: '/terms' },
+  { label: 'الشفافية وبيان الهوية', path: '/transparency' },
+];
+
+export function parsePathname(pathname: string, hash: string): ParsedRoute {
+  // Support legacy hash URLs smoothly if visited directly
+  let target = pathname;
+  if ((!target || target === '/') && hash && hash.length > 1) {
+    const cleanHash = hash.replace(/^#\/?/, '');
+    if (cleanHash && cleanHash !== 'home') {
+      target = `/${cleanHash}`;
+    }
   }
-> = {
-  home: {
-    label: 'الرئيسية',
-    hash: 'home',
-    shortDescription: 'الواجهة التعريفية لموقع شعلة المجهول ومجالاته المستقلة.',
-  },
-  about: {
-    label: 'عن الموقع',
-    hash: 'about',
-    shortDescription: 'رؤية شعلة المجهول وطبيعة هذا الموقع الشخصي وحدوده الواضحة.',
-  },
-  projects: {
-    label: 'المبادرات والمشاريع',
-    hash: 'projects',
-    shortDescription:
-      'المبادرات الرقمية الشخصية والربط الواضح مع مشروع مِحداق (mihdaq.shulahx.com) المنفصل.',
-  },
-  transparency: {
-    label: 'الشفافية وبيان الهوية',
-    hash: 'transparency',
-    shortDescription: 'إفصاح كامل عن صفة العمل الحر، عدم وجود سجل تجاري، واستقلالية المشاريع.',
-  },
-  privacy: {
-    label: 'سياسة الخصوصية',
-    hash: 'privacy',
-    shortDescription: 'كيفية التعامل مع التصفح والمراسلات وملفات تعريف الارتباط وإعلانات Google.',
-  },
-  terms: {
-    label: 'الشروط والأحكام',
-    hash: 'terms',
-    shortDescription: 'ضوابط استخدام الموقع الشخصي وحدود المسؤولية والملكية الفكرية.',
-  },
-  contact: {
-    label: 'تواصل',
-    hash: 'contact',
-    shortDescription: 'قنوات التواصل المباشرة عبر البريد الإلكتروني والهاتف وواتساب من الدمام.',
-  },
-};
 
-export const PRIMARY_NAV_VIEWS: SiteView[] = [
-  'home',
-  'about',
-  'projects',
-  'transparency',
-  'privacy',
-];
+  const normalized = target.replace(/\/+$/, '') || '/';
 
-export const ALL_VIEWS: SiteView[] = [
-  'home',
-  'about',
-  'projects',
-  'transparency',
-  'privacy',
-  'terms',
-  'contact',
-];
+  if (normalized === '/' || normalized === '/home') {
+    return { view: 'home' };
+  }
+
+  if (normalized === '/story') {
+    return { view: 'story' };
+  }
+
+  const storyMatch = normalized.match(/^\/story\/([1-9])$/);
+  if (storyMatch) {
+    return { view: 'story-detail', stationNumber: Number(storyMatch[1]) };
+  }
+
+  if (normalized === '/lessons') {
+    return { view: 'lessons' };
+  }
+
+  const lessonMatch = normalized.match(/^\/lessons\/([a-z0-9-]+)$/);
+  if (lessonMatch) {
+    return { view: 'lesson-detail', lessonSlug: lessonMatch[1] };
+  }
+
+  if (normalized === '/projects') {
+    return { view: 'projects' };
+  }
+
+  if (normalized === '/about') {
+    return { view: 'about' };
+  }
+
+  if (normalized === '/privacy') {
+    return { view: 'privacy' };
+  }
+
+  if (normalized === '/terms') {
+    return { view: 'terms' };
+  }
+
+  if (normalized === '/transparency') {
+    return { view: 'transparency' };
+  }
+
+  if (normalized === '/contact') {
+    return { view: 'contact' };
+  }
+
+  return { view: 'home' };
+}

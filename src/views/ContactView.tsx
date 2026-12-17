@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 import { SITE_INFO } from '../siteConfig';
 
 export function ContactView() {
@@ -35,37 +43,37 @@ export function ContactView() {
   )}`;
 
   return (
-    <div className="max-w-4xl mx-auto pt-8 sm:pt-12 space-y-12">
-      <header className="space-y-4 pb-8 border-b border-zinc-200">
-        <div className="text-xs font-medium text-amber-800">تواصل</div>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-zinc-950 leading-tight">
-          التواصل المباشر مع {SITE_INFO.brandName}
+    <div className="max-w-4xl mx-auto pt-10 sm:pt-14 space-y-12">
+      <header className="space-y-4 pb-8 border-b border-[rgba(218,165,58,0.25)]">
+        <div className="text-xs font-semibold text-[#E5A93C]">اتصل بنا</div>
+        <h1 className="text-3xl sm:text-5xl font-bold text-[#F3F4F6] leading-tight">
+          التواصل المباشر مع «{SITE_INFO.brandName}»
         </h1>
-        <p className="text-base sm:text-lg text-zinc-600 leading-8 max-w-2xl">
-          قنوات تواصل واضحة ومباشرة للاستفسارات العامة، الملاحظات حول الموقع، أو
-          مناقشة المبادرات الفردية في إطار العمل الحر.
+        <p className="text-base sm:text-lg text-[#B8BDC7] leading-8 max-w-2xl">
+          قنوات تواصل مباشرة وواضحة للاستفسارات العامة، الملاحظات حول المقالات
+          والمحتوى، أو التواصل في إطار العمل الحر المستقل.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Direct Contact Channels (5 cols) */}
-        <section className="lg:col-span-5 space-y-6">
-          <div className="divide-y divide-zinc-200 border-t border-b border-zinc-200">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Direct Contact Details (5 cols) */}
+        <section className="lg:col-span-5 bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-6 space-y-6">
+          <div className="divide-y divide-[rgba(218,165,58,0.18)]">
             {/* Email */}
-            <div className="py-5 space-y-2">
+            <div className="pb-5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500">
-                  <Mail className="w-3.5 h-3.5 text-amber-800" />
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#B8BDC7]">
+                  <Mail className="w-3.5 h-3.5 text-[#E5A93C]" />
                   <span>البريد الإلكتروني</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy(SITE_INFO.email, 'email')}
-                  className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs text-[#B8BDC7] hover:text-[#E5A93C] transition-colors"
                 >
                   {copiedField === 'email' ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <Check className="w-3.5 h-3.5 text-[#E5A93C]" />
                       <span>تم النسخ</span>
                     </>
                   ) : (
@@ -79,7 +87,7 @@ export function ContactView() {
               <a
                 href={`mailto:${SITE_INFO.email}`}
                 dir="ltr"
-                className="block font-mono text-base font-medium text-zinc-950 hover:text-amber-800 transition-colors"
+                className="block font-mono text-base font-medium text-[#F3F4F6] hover:text-[#E5A93C] transition-colors"
               >
                 {SITE_INFO.email}
               </a>
@@ -88,18 +96,18 @@ export function ContactView() {
             {/* Phone & WhatsApp */}
             <div className="py-5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500">
-                  <Phone className="w-3.5 h-3.5 text-amber-800" />
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#B8BDC7]">
+                  <Phone className="w-3.5 h-3.5 text-[#E5A93C]" />
                   <span>الهاتف وواتساب</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy(SITE_INFO.phoneDisplay, 'phone')}
-                  className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs text-[#B8BDC7] hover:text-[#E5A93C] transition-colors"
                 >
                   {copiedField === 'phone' ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <Check className="w-3.5 h-3.5 text-[#E5A93C]" />
                       <span>تم النسخ</span>
                     </>
                   ) : (
@@ -113,7 +121,7 @@ export function ContactView() {
               <a
                 href={`tel:${SITE_INFO.phoneTel}`}
                 dir="ltr"
-                className="block font-mono tabular-nums text-base font-medium text-zinc-950 hover:text-amber-800 transition-colors"
+                className="block font-mono tabular-nums text-base font-medium text-[#F3F4F6] hover:text-[#E5A93C] transition-colors"
               >
                 {SITE_INFO.phoneDisplay}
               </a>
@@ -121,7 +129,7 @@ export function ContactView() {
                 href={SITE_INFO.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5A93C] hover:underline"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>فتح محادثة واتساب مباشرة</span>
@@ -129,29 +137,28 @@ export function ContactView() {
               </a>
             </div>
 
-            {/* Location & Freelance Status */}
-            <div className="py-5 space-y-2">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500">
-                <MapPin className="w-3.5 h-3.5 text-amber-800" />
+            {/* Location & Work Status */}
+            <div className="pt-5 space-y-2">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#B8BDC7]">
+                <MapPin className="w-3.5 h-3.5 text-[#E5A93C]" />
                 <span>الموقع والصفة النظامية</span>
               </span>
-              <p className="text-sm font-medium text-zinc-950">
+              <p className="text-sm font-semibold text-[#F3F4F6]">
                 {SITE_INFO.location}
               </p>
-              <p className="text-xs text-zinc-600 leading-6">
-                {SITE_INFO.workStatus}. هذا الموقع شخصي ومستقل ولا يمثل منشأة
-                تجارية.
+              <p className="text-xs text-[#B8BDC7] leading-6">
+                {SITE_INFO.workStatus}.
               </p>
             </div>
           </div>
 
-          <div className="text-xs text-zinc-500 leading-6">
-            للاستفسارات المتعلقة بمشروع{' '}
+          <div className="pt-4 border-t border-[rgba(218,165,58,0.18)] text-xs text-[#B8BDC7] leading-6">
+            للاستفسارات الخاصة بمشروع{' '}
             <a
               href={SITE_INFO.separateProject.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-800 hover:underline inline-block"
+              className="text-[#E5A93C] hover:underline inline-block"
             >
               {SITE_INFO.separateProject.name} (
               <span className="font-mono" dir="ltr">
@@ -163,15 +170,15 @@ export function ContactView() {
           </div>
         </section>
 
-        {/* Static-Friendly Direct Message Composer (7 cols) */}
-        <section className="lg:col-span-7 bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 space-y-5">
+        {/* Direct Static-Friendly Message Composer (7 cols) */}
+        <section className="lg:col-span-7 bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-6 sm:p-8 space-y-5">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-zinc-950">
+            <h2 className="text-2xl font-bold text-[#E5A93C]">
               صياغة رسالة سريعة
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-zinc-600 leading-6">
-              اكتب رسالتك هنا ثم اختر فتحها مباشرة في تطبيق البريد الإلكتروني أو
-              واتساب دون تخزين بياناتك على أي خادم وسيط.
+            <p className="mt-1.5 text-xs sm:text-sm text-[#B8BDC7] leading-6">
+              اكتب رسالتك هنا ثم اختر فتحها مباشرة في البريد الإلكتروني أو
+              واتساب دون تخزين أي بيانات على خادم وسيط.
             </p>
           </div>
 
@@ -179,7 +186,7 @@ export function ContactView() {
             <div>
               <label
                 htmlFor="contact-sender"
-                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                className="block text-xs font-medium text-[#B8BDC7] mb-1.5"
               >
                 الاسم أو الصفة (اختياري)
               </label>
@@ -188,15 +195,15 @@ export function ContactView() {
                 type="text"
                 value={sender}
                 onChange={(e) => setSender(e.target.value)}
-                placeholder="مثال: زائر مهتم أو جهة تواصل"
-                className="w-full px-3.5 py-2.5 text-sm text-zinc-900 bg-zinc-50 border border-zinc-200 rounded-md focus:bg-white focus:outline-none focus:border-amber-700"
+                placeholder="مثال: قارئ أو جهة تواصل"
+                className="w-full px-3.5 py-2.5 text-sm text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] rounded-md focus:outline-none focus:border-[#E5A93C] placeholder:text-[#B8BDC7]/50"
               />
             </div>
 
             <div>
               <label
                 htmlFor="contact-subject"
-                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                className="block text-xs font-medium text-[#B8BDC7] mb-1.5"
               >
                 موضوع الرسالة
               </label>
@@ -206,14 +213,14 @@ export function ContactView() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="استفسار عام أو ملاحظة حول الموقع"
-                className="w-full px-3.5 py-2.5 text-sm text-zinc-900 bg-zinc-50 border border-zinc-200 rounded-md focus:bg-white focus:outline-none focus:border-amber-700"
+                className="w-full px-3.5 py-2.5 text-sm text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] rounded-md focus:outline-none focus:border-[#E5A93C] placeholder:text-[#B8BDC7]/50"
               />
             </div>
 
             <div>
               <label
                 htmlFor="contact-message"
-                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                className="block text-xs font-medium text-[#B8BDC7] mb-1.5"
               >
                 نص الرسالة
               </label>
@@ -223,7 +230,7 @@ export function ContactView() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="اكتب رسالتك هنا..."
-                className="w-full px-3.5 py-2.5 text-sm leading-7 text-zinc-900 bg-zinc-50 border border-zinc-200 rounded-md focus:bg-white focus:outline-none focus:border-amber-700 resize-y"
+                className="w-full px-3.5 py-2.5 text-sm leading-7 text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] rounded-md focus:outline-none focus:border-[#E5A93C] placeholder:text-[#B8BDC7]/50 resize-y"
               />
             </div>
           </div>
@@ -231,7 +238,7 @@ export function ContactView() {
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
               href={mailtoHref}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-amber-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>إرسال عبر البريد الإلكتروني</span>
@@ -241,9 +248,9 @@ export function ContactView() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-zinc-900 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-[#F3F4F6] bg-[#16181D] hover:border-[#E5A93C] border border-[rgba(218,165,58,0.25)] rounded-md transition-colors whitespace-nowrap shrink-0"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
+              <MessageCircle className="w-3.5 h-3.5 text-[#E5A93C]" />
               <span>إرسال عبر واتساب</span>
             </a>
           </div>

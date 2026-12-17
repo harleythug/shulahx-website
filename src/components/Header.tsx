@@ -1,88 +1,102 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Flame, Menu, X } from 'lucide-react';
 import {
-  ALL_VIEWS,
-  PRIMARY_NAV_VIEWS,
+  HEADER_NAV_ITEMS,
+  SITE_IMAGES,
   SITE_INFO,
-  VIEW_META,
-  type SiteView,
+  type RouteView,
 } from '../siteConfig';
 
 interface HeaderProps {
-  activeView: SiteView;
-  onNavigate: (view: SiteView) => void;
+  activeView: RouteView;
+  onNavigate: (path: string) => void;
 }
 
 export function Header({ activeView, onNavigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoSrc, setLogoSrc] = useState<string>(SITE_IMAGES.logoPrimary);
+  const [logoFailed, setLogoFailed] = useState(false);
 
-  const handleSelect = (view: SiteView) => {
-    onNavigate(view);
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
     setMobileOpen(false);
   };
 
+  const handleLogoError = () => {
+    if (logoSrc === SITE_IMAGES.logoPrimary) {
+      setLogoSrc(SITE_IMAGES.logoFallback);
+    } else {
+      setLogoFailed(true);
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-zinc-50/95 backdrop-blur-xs border-b border-zinc-200">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-element Brand Wordmark */}
+    <header className="sticky top-0 z-40 bg-[#16181D]/95 backdrop-blur-xs border-b border-[rgba(218,165,58,0.25)]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-8">
+        {/* Zone 1: Logo + Brand Wordmark */}
         <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleSelect('home');
-          }}
-          className="font-serif text-2xl font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0 hover:text-amber-800 transition-colors"
+          href="/"
+          onClick={(e) => handleLinkClick(e, '/')}
+          className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 group"
         >
-          {SITE_INFO.brandName}
+          {!logoFailed ? (
+            <img
+              src={logoSrc}
+              alt="شعلة المجهول - المثابرة = النجاح"
+              referrerPolicy="no-referrer"
+              onError={handleLogoError}
+              className="w-11 h-11 rounded-lg object-cover border border-[rgba(218,165,58,0.3)] bg-[#16181D] shrink-0"
+            />
+          ) : (
+            <span className="w-11 h-11 rounded-lg border border-[rgba(218,165,58,0.35)] bg-[#22262F] flex items-center justify-center shrink-0">
+              <Flame className="w-5 h-5 text-[#E5A93C]" />
+            </span>
+          )}
+          <span className="text-xl font-bold tracking-tight text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
+            {SITE_INFO.brandName}
+          </span>
         </a>
 
         {/* Zone 2: 5 concise single-line nav links */}
         <nav
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-zinc-600"
+          className="hidden lg:flex items-center gap-7 text-sm font-medium"
           aria-label="التنقل الرئيسي"
         >
-          {PRIMARY_NAV_VIEWS.map((view) => {
-            const isActive =
-              activeView === view ||
-              (view === 'privacy' && activeView === 'terms');
+          {HEADER_NAV_ITEMS.map((item) => {
+            const isActive = item.matchViews.includes(activeView);
             return (
               <a
-                key={view}
-                href={`#${VIEW_META[view].hash}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleSelect(view);
-                }}
-                aria-current={activeView === view ? 'page' : undefined}
-                className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                key={item.path}
+                href={item.path}
+                onClick={(e) => handleLinkClick(e, item.path)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`py-1.5 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                   isActive
-                    ? 'text-zinc-950 border-amber-700'
-                    : 'border-transparent hover:text-zinc-950 hover:border-zinc-300'
+                    ? 'text-[#E5A93C] border-[#E5A93C] font-semibold'
+                    : 'text-[#F3F4F6] border-transparent hover:text-[#E5A93C] hover:border-[rgba(218,165,58,0.4)]'
                 }`}
               >
-                {VIEW_META[view].label}
+                {item.label}
               </a>
             );
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action (desktop) + mobile menu toggle */}
+        {/* Zone 3: 1 primary CTA + Mobile Drawer Toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSelect('contact');
-            }}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-zinc-900 hover:bg-amber-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+            href="/contact"
+            onClick={(e) => handleLinkClick(e, '/contact')}
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
           >
-            {VIEW_META.contact.label}
+            اتصل بنا
           </a>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden p-2 -me-2 text-zinc-700 hover:text-zinc-950 rounded-md"
+            className="lg:hidden p-2 -me-2 text-[#F3F4F6] hover:text-[#E5A93C] rounded-md"
             aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
             aria-expanded={mobileOpen}
           >
@@ -91,32 +105,58 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
         </div>
       </div>
 
-      {/* Mobile Drawer listing all 7 required views */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <nav
-          className="lg:hidden border-t border-zinc-200 bg-white px-5 py-4"
+          className="lg:hidden border-t border-[rgba(218,165,58,0.2)] bg-[#1C1F26] px-5 py-4"
           aria-label="قائمة الجوال"
         >
           <ul className="space-y-1">
-            {ALL_VIEWS.map((view) => (
-              <li key={view}>
-                <a
-                  href={`#${VIEW_META[view].hash}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleSelect(view);
-                  }}
-                  aria-current={activeView === view ? 'page' : undefined}
-                  className={`block px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
-                    activeView === view
-                      ? 'bg-zinc-100 text-amber-800'
-                      : 'text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950'
-                  }`}
-                >
-                  {VIEW_META[view].label}
-                </a>
-              </li>
-            ))}
+            {HEADER_NAV_ITEMS.map((item) => {
+              const isActive = item.matchViews.includes(activeView);
+              return (
+                <li key={item.path}>
+                  <a
+                    href={item.path}
+                    onClick={(e) => handleLinkClick(e, item.path)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`block px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
+                      isActive
+                        ? 'bg-[#22262F] text-[#E5A93C]'
+                        : 'text-[#F3F4F6] hover:bg-[#22262F] hover:text-[#E5A93C]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+            <li>
+              <a
+                href="/privacy"
+                onClick={(e) => handleLinkClick(e, '/privacy')}
+                className={`block px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
+                  activeView === 'privacy'
+                    ? 'bg-[#22262F] text-[#E5A93C]'
+                    : 'text-[#B8BDC7] hover:bg-[#22262F] hover:text-[#E5A93C]'
+                }`}
+              >
+                سياسة الخصوصية
+              </a>
+            </li>
+            <li>
+              <a
+                href="/contact"
+                onClick={(e) => handleLinkClick(e, '/contact')}
+                className={`block px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
+                  activeView === 'contact'
+                    ? 'bg-[#E5A93C] text-[#16181D]'
+                    : 'text-[#E5A93C] hover:bg-[#22262F]'
+                }`}
+              >
+                اتصل بنا
+              </a>
+            </li>
           </ul>
         </nav>
       )}

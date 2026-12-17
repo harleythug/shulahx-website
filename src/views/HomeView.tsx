@@ -1,206 +1,279 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { SITE_IMAGES, SITE_INFO, VIEW_META, type SiteView } from '../siteConfig';
+import { ArrowLeft, BookOpen, Compass, ExternalLink, Layers } from 'lucide-react';
+import { SITE_IMAGES, SITE_INFO } from '../siteConfig';
+import { LESSON_ARTICLES, STORY_STATIONS } from '../data/content';
 import { EditorialImage } from '../components/EditorialImage';
 
 interface HomeViewProps {
-  onNavigate: (view: SiteView) => void;
+  onNavigate: (path: string) => void;
 }
 
-const DIRECTORY_ITEMS: Array<{ number: string; view: SiteView }> = [
-  { number: '01.', view: 'about' },
-  { number: '02.', view: 'projects' },
-  { number: '03.', view: 'transparency' },
-  { number: '04.', view: 'privacy' },
-  { number: '05.', view: 'terms' },
-  { number: '06.', view: 'contact' },
-];
-
 export function HomeView({ onNavigate }: HomeViewProps) {
+  const featuredLessons = LESSON_ARTICLES.filter((a) => a.featured);
+
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
-    <div className="space-y-20">
-      {/* Balanced 2-Column Editorial Hero Split */}
-      <section className="pt-8 sm:pt-12">
+    <div className="space-y-24">
+      {/* Calm Reflective Hero Section */}
+      <section className="pt-10 sm:pt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <div className="text-xs font-medium text-zinc-500 flex flex-wrap items-center gap-2">
-              <span className="text-amber-800 font-semibold">موقع شخصي مستقل</span>
+            <div className="text-xs font-medium text-[#B8BDC7] flex flex-wrap items-center gap-2">
+              <span className="text-[#E5A93C] font-semibold">
+                {SITE_INFO.motto}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>موقع شخصي مستقل</span>
               <span aria-hidden="true">·</span>
               <span>{SITE_INFO.location}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono" dir="ltr">
-                {SITE_INFO.domain}
-              </span>
             </div>
 
-            <h1 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-zinc-950 leading-[1.22] max-w-2xl">
-              شعلة المجهول — مساحة شخصية هادئة للتوثيق والمبادرات الرقمية المستقلة
+            <h1 className="mt-5 text-4xl sm:text-5xl font-bold text-[#F3F4F6] leading-[1.28] max-w-2xl">
+              <span className="text-[#E5A93C]">{SITE_INFO.brandName}</span> —
+              مساحة شخصية هادئة للتجربة، الدروس، وبناء المشاريع بخطوات ثابتة
             </h1>
 
-            <p className="mt-6 text-base sm:text-lg text-zinc-600 leading-8 max-w-xl">
-              مرحبًا بك في الموقع الرسمي لـ «{SITE_INFO.brandName}». أُنشئت هذه
-              الصفحة لتكون مرجعاً شخصياً واضحاً يجمع المبادرات الفردية والأفكار
-              التقنية والتوثيقية، مع التزام تام بالشفافية والبساطة وفصل الهوية
-              الشخصية عن أي نشاط تجاري.
+            <p className="mt-6 text-base sm:text-lg text-[#F3F4F6]/90 leading-9 max-w-xl">
+              لا يُضاء الطريق بأكمله في لحظة واحدة؛ لكن شعلة صغيرة من المثابرة
+              اليومية تكفي لفتح الأبواب نحو ما يبدو مجهولاً. هنا أشارك رحلتي
+              الشخصية، خلاصة الدروس العملية، ومشاريعي المستقلة بوضوح وهدوء.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6">
-              <button
-                type="button"
-                onClick={() => onNavigate('projects')}
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-zinc-900 hover:bg-amber-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+            <div className="mt-9 flex flex-wrap items-center gap-6">
+              <a
+                href="/story"
+                onClick={(e) => handleLink(e, '/story')}
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
               >
-                <span>استكشف المبادرات والمشاريع</span>
+                <span>ابدأ بقراءة قصتي</span>
                 <ArrowLeft className="w-4 h-4" />
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('about')}
-                className="text-sm font-medium text-zinc-700 hover:text-amber-800 underline underline-offset-8 decoration-zinc-300 hover:decoration-amber-700 transition-colors whitespace-nowrap shrink-0"
+              <a
+                href="/projects"
+                onClick={(e) => handleLink(e, '/projects')}
+                className="text-sm font-medium text-[#F3F4F6] hover:text-[#E5A93C] underline underline-offset-8 decoration-[rgba(218,165,58,0.45)] hover:decoration-[#E5A93C] transition-colors whitespace-nowrap shrink-0"
               >
-                اقرأ المزيد عن الموقع
-              </button>
+                استعراض المشاريع
+              </a>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <div className="h-full min-h-[280px] sm:min-h-[340px] rounded-xl overflow-hidden border border-zinc-200 bg-zinc-900">
+            <div className="h-full min-h-[280px] sm:min-h-[340px] rounded-xl overflow-hidden border border-[rgba(218,165,58,0.25)] bg-[#22262F]">
               <EditorialImage
                 src={SITE_IMAGES.heroFlame}
-                alt="شعلة هادئة داخل مصباح حجري داكن تعبّر عن هوية شعلة المجهول"
+                alt="شعلة هادئة تعبّر عن هوية شعلة المجهول"
                 fallbackTitle={SITE_INFO.brandName}
                 className="w-full h-full lg:h-full object-cover"
               />
             </div>
           </div>
         </div>
-
-        {/* Full-Width 4-Column Clarity Strip directly below Hero Split */}
-        <dl className="mt-12 pt-8 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div>
-            <dt className="text-xs text-zinc-500">الهوية والصفة</dt>
-            <dd className="mt-1.5 text-sm font-semibold text-zinc-900">
-              موقع شخصي باسم {SITE_INFO.brandName}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-zinc-500">الإطار النظامي</dt>
-            <dd className="mt-1.5 text-sm font-semibold text-zinc-900">
-              عمل حر (وثيقة عمل حر) · دون سجل تجاري
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-zinc-500">الموقع الجغرافي</dt>
-            <dd className="mt-1.5 text-sm font-semibold text-zinc-900">
-              {SITE_INFO.location}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-zinc-500">طبيعة النشاط</dt>
-            <dd className="mt-1.5 text-sm font-semibold text-zinc-900">
-              توثيق ومبادرات فردية غير تجارية
-            </dd>
-          </div>
-        </dl>
       </section>
 
-      {/* Featured Separate Project Section */}
-      <section className="pt-12 border-t border-zinc-200">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6">
-            <div className="aspect-video rounded-xl overflow-hidden border border-zinc-200 bg-zinc-900">
-              <EditorialImage
-                src={SITE_IMAGES.mihdaqCoast}
-                alt="أفق ساحل الخليج العربي الهادئ في الدمام وقت الشروق"
-                fallbackTitle={SITE_INFO.separateProject.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
+      {/* Primary Navigation Cards: Story, Lessons, Projects */}
+      <section className="space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <div className="text-xs font-semibold text-[#E5A93C]">
+            أركان الموقع الرئيسية
           </div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#F3F4F6]">
+            ثلاث مساحات متكاملة تقودك في رحلة «{SITE_INFO.brandName}»
+          </h2>
+        </div>
 
-          <div className="lg:col-span-6 space-y-4">
-            <div className="text-xs font-medium text-zinc-500 flex flex-wrap items-center gap-2">
-              <span className="text-amber-800 font-semibold">مشروع مستقل ومنفصل</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono" dir="ltr">
-                {SITE_INFO.separateProject.domain}
-              </span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Card 1: Story */}
+          <a
+            href="/story"
+            onClick={(e) => handleLink(e, '/story')}
+            className="group bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6 transition-colors"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs text-[#B8BDC7]">
+                <span className="font-mono tabular-nums text-[#E5A93C]">
+                  01 · {STORY_STATIONS.length} محطات
+                </span>
+                <Compass className="w-4 h-4 text-[#E5A93C]" />
+              </div>
+              <h3 className="text-xl font-bold text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
+                قصتي
+              </h3>
+              <p className="text-sm text-[#F3F4F6]/90 leading-8">
+                تسع محطات متسلسلة من البداية والبحث عن الطريق، مروراً بمدرسة
+                البحر والعمل الحر، وصولاً إلى بناء المشاريع الرقمية المستقلة.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
+              <span>استعراض المحطات التسع</span>
+              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            </div>
+          </a>
+
+          {/* Card 2: Lessons */}
+          <a
+            href="/lessons"
+            onClick={(e) => handleLink(e, '/lessons')}
+            className="group bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6 transition-colors"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs text-[#B8BDC7]">
+                <span className="font-mono tabular-nums text-[#E5A93C]">
+                  02 · {LESSON_ARTICLES.length} مقالات
+                </span>
+                <BookOpen className="w-4 h-4 text-[#E5A93C]" />
+              </div>
+              <h3 className="text-xl font-bold text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
+                الدروس والمقالات
+              </h3>
+              <p className="text-sm text-[#F3F4F6]/90 leading-8">
+                مقالات مستقلة وتوجيهات عملية في بناء أول مشروع بدون خبرة
+                برمجية، وقواعد التجهيز والاحتياط قبل أي رحلة صيد بحري.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
+              <span>تصفح الدروس والمقالات</span>
+              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            </div>
+          </a>
+
+          {/* Card 3: Projects */}
+          <a
+            href="/projects"
+            onClick={(e) => handleLink(e, '/projects')}
+            className="group bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6 transition-colors"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs text-[#B8BDC7]">
+                <span className="font-mono tabular-nums text-[#E5A93C]">
+                  03 · مِحداق ومبادرات
+                </span>
+                <Layers className="w-4 h-4 text-[#E5A93C]" />
+              </div>
+              <h3 className="text-xl font-bold text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
+                المشاريع
+              </h3>
+              <p className="text-sm text-[#F3F4F6]/90 leading-8">
+                التعريف بمشروع مِحداق (mihdaq.shulahx.com) كمشروع مستقل، مع نظرة
+                هادئة على المشاريع الأخرى قيد الإعداد والتطوير.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
+              <span>استكشف المشاريع</span>
+              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            </div>
+          </a>
+        </div>
+      </section>
+
+      {/* Featured Practical Articles */}
+      <section className="space-y-8 pt-6 border-t border-[rgba(218,165,58,0.2)]">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-[#E5A93C]">
+              مقالات عملية مختارة
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#F3F4F6]">
+              خلاصات تطبيقية جاهزة للقراءة
+            </h2>
+          </div>
+          <a
+            href="/lessons"
+            onClick={(e) => handleLink(e, '/lessons')}
+            className="text-xs font-semibold text-[#E5A93C] hover:underline whitespace-nowrap"
+          >
+            عرض جميع الدروس والمقالات
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {featuredLessons.map((article) => (
+            <a
+              key={article.slug}
+              href={`/lessons/${article.slug}`}
+              onClick={(e) => handleLink(e, `/lessons/${article.slug}`)}
+              className="group bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-5 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="text-xs text-[#B8BDC7] flex flex-wrap items-center gap-2">
+                  <span className="text-[#E5A93C] font-medium">
+                    {article.category}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{article.date}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{article.readTime}</span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#F3F4F6] group-hover:text-[#E5A93C] leading-snug transition-colors">
+                  {article.title}
+                </h3>
+                <p className="text-sm text-[#B8BDC7] leading-8">
+                  {article.summary}
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
+                <span>قراءة المقال كاملاً</span>
+                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Calm Spotlight on Mihdaq */}
+      <section className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-5 bg-[#071829] min-h-[220px] flex items-center justify-center">
+            <EditorialImage
+              src={SITE_IMAGES.mihdaqCoast}
+              alt="شعار مشروع مِحداق (mihdaq.shulahx.com)"
+              fallbackTitle={SITE_INFO.separateProject.name}
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-4">
+            <div className="text-xs text-[#E5A93C] font-semibold">
+              مشروع مستقل ومنفصل
             </div>
 
-            <h2 className="font-serif text-3xl font-bold text-zinc-950 leading-snug">
-              {SITE_INFO.separateProject.name} ({SITE_INFO.separateProject.domain})
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#E5A93C]">
+              محداق
             </h2>
 
-            <p className="text-sm sm:text-base text-zinc-600 leading-8">
-              يُشار هنا بكل وضوح إلى مشروع «{SITE_INFO.separateProject.name} (
-              <span className="font-mono text-xs text-zinc-900" dir="ltr">
-                {SITE_INFO.separateProject.domain}
-              </span>
-              )» بوصفه مشروعاً مستقلاً ومنفصلاً بالكامل عن هذا الموقع الشخصي، له
-              نطاقه الفرعي الخاص وتجربته المستقلة. يقتصر دور «{SITE_INFO.brandName}
-              » على التعريف به ضمن سجل المبادرات الشخصية وإتاحة رابط الانتقال
-              المباشر إليه.
+            <p className="text-sm sm:text-base text-[#F3F4F6]/90 leading-8">
+              مشروع بحري رقمي مستقل يعمل على نطاقه الفرعي الخاص. يقدّم تجربة
+              منفصلة بالكامل عن الموقع الشخصي، مع استمرار التطوير الهادئ لخدمة
+              المهتمين بالبحر والصيد البحري.
+            </p>
+
+            <p className="text-xs text-[#B8BDC7]">
+              {SITE_INFO.separateProject.mobileAppsNotice}
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-5">
               <a
-                href={SITE_INFO.separateProject.url}
+                href="https://mihdaq.shulahx.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-zinc-900 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
               >
-                <span>زيارة {SITE_INFO.separateProject.domain}</span>
-                <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
+                <span>محداق</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </a>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('projects')}
-                className="text-xs font-medium text-zinc-600 hover:text-amber-800 transition-colors whitespace-nowrap"
+              <a
+                href="/projects"
+                onClick={(e) => handleLink(e, '/projects')}
+                className="text-xs font-medium text-[#F3F4F6] hover:text-[#E5A93C] transition-colors whitespace-nowrap"
               >
-                عرض كامل المبادرات والمشاريع
-              </button>
+                تفاصيل صفحة المشاريع
+              </a>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Editorial Index of All Site Sections */}
-      <section className="pt-12 border-t border-zinc-200">
-        <div className="max-w-2xl">
-          <h2 className="font-serif text-3xl font-bold text-zinc-950">
-            دليل صفحات {SITE_INFO.brandName}
-          </h2>
-          <p className="mt-2 text-sm sm:text-base text-zinc-600 leading-7">
-            بنية واضحة ومباشرة تتيح لك الوصول إلى كل ما يتعلق بهوية الموقع
-            ومبادراته وسياسات الخصوصية والشفافية وقنوات التواصل.
-          </p>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-x-10 divide-y divide-zinc-200 md:divide-y-0">
-          {DIRECTORY_ITEMS.map(({ number, view }) => (
-            <button
-              key={view}
-              type="button"
-              onClick={() => onNavigate(view)}
-              className="group py-6 md:border-b md:border-zinc-200 flex items-start justify-between gap-4 text-start transition-colors"
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-xs text-amber-800 tabular-nums">
-                    {number}
-                  </span>
-                  <h3 className="text-base font-semibold text-zinc-900 group-hover:text-amber-800 transition-colors">
-                    {VIEW_META[view].label}
-                  </h3>
-                </div>
-                <p className="text-sm text-zinc-600 leading-7 ps-7">
-                  {VIEW_META[view].shortDescription}
-                </p>
-              </div>
-              <ArrowLeft className="w-4 h-4 text-zinc-400 group-hover:text-amber-800 group-hover:-translate-x-0.5 transition-all shrink-0 mt-1" />
-            </button>
-          ))}
         </div>
       </section>
     </div>

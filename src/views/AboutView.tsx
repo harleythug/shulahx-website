@@ -1,106 +1,112 @@
-import { SITE_INFO, type SiteView } from '../siteConfig';
+import { SITE_INFO } from '../siteConfig';
 
 interface AboutViewProps {
-  onNavigate: (view: SiteView) => void;
+  onNavigate: (path: string) => void;
 }
 
 export function AboutView({ onNavigate }: AboutViewProps) {
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
-    <article className="max-w-3xl mx-auto pt-8 sm:pt-12 space-y-12">
-      <header className="space-y-4 pb-8 border-b border-zinc-200">
-        <div className="text-xs font-medium text-amber-800">عن الموقع</div>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-zinc-950 leading-tight">
-          فكرة «{SITE_INFO.brandName}» ورسالته الشخصية
+    <article className="max-w-3xl mx-auto pt-10 sm:pt-14 space-y-12">
+      <header className="space-y-4 pb-8 border-b border-[rgba(218,165,58,0.25)]">
+        <div className="text-xs font-semibold text-[#E5A93C]">من نحن</div>
+        <h1 className="text-3xl sm:text-5xl font-bold text-[#F3F4F6] leading-tight">
+          عن «{SITE_INFO.brandName}» ({SITE_INFO.domain})
         </h1>
-        <p className="text-base sm:text-lg text-zinc-600 leading-8">
-          «{SITE_INFO.brandName}» هو موقع شخصي عربي مستقل يُدار من الدمام في
-          المملكة العربية السعودية، بُني ليكون واجهة تعريفية هادئة توثّق المسار
-          الشخصي والمبادرات الرقمية الفردية بعيداً عن صخب المنصات التجارية.
+        <p className="text-base sm:text-lg text-[#B8BDC7] leading-8">
+          «{SITE_INFO.brandName}» موقع شخصي عربي مستقل يُدار من الدمام في المملكة
+          العربية السعودية، يقوم على فكرة بسيطة وعميقة: «{SITE_INFO.motto}»،
+          ويهدف لتوثيق الرحلة الشخصية ومشاركة الدروس العملية والمبادرات الرقمية
+          المستقلة بهدوء وشفافية.
         </p>
       </header>
 
       <section className="space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-zinc-950">
-          01. لماذا «شعلة المجهول»؟
+        <h2 className="text-2xl font-bold text-[#E5A93C]">
+          01. رسالة الموقع وهويته
         </h2>
-        <p className="text-base text-zinc-700 leading-8">
-          يرمز الاسم إلى الفضول المعرفي المتّقد تجاه ما لم يُكتشف بعد؛ فكل مشروع
-          فردي أو فكرة رقمية تبدأ بشعلة صغيرة من التساؤل والتجربة الهادئة. يركز
-          هذا الموقع على تقديم صورة واضحة ومباشرة عن هذه الرحلة، مع إتاحة الوصول
-          إلى المبادرات المنفصلة والوثائق التنظيمية وقنوات التواصل في مكان واحد.
+        <p className="text-base text-[#F3F4F6] leading-9">
+          أُنشئ هذا الموقع ليكون مساحة مستقلة للكتابة الواقعية والتأمل العملي في
+          رحلة التعلّم وبناء المشاريع الفردية خطوة بخطوة. نؤمن بأن التجارب
+          الصادقة — بما فيها التحديات والدروس الصغيرة — تمنح القارئ فائدة أعمق
+          من الشعارات البراقة أو الوعود السريعة.
         </p>
       </section>
 
-      <section className="space-y-4 pt-8 border-t border-zinc-200">
-        <h2 className="font-serif text-2xl font-bold text-zinc-950">
-          02. طبيعة الموقع وحدوده
+      <section className="space-y-4 pt-8 border-t border-[rgba(218,165,58,0.2)]">
+        <h2 className="text-2xl font-bold text-[#E5A93C]">
+          02. طبيعة الموقع والوضع النظامي
         </h2>
-        <p className="text-base text-zinc-700 leading-8">
-          نحرص على توضيح طبيعة الموقع منذ الزيارة الأولى: هذا الموقع شخصي
-          ومعلوماتي بالكامل. لا يمثل شركة أو مؤسسة، ولا يعمل كمتجر إلكتروني، ولا
-          يوفر خدمات بيع مباشر أو بوابات دفع أو اشتراكات مدفوعة عبر نطاق{' '}
-          <span className="font-mono text-sm text-zinc-900" dir="ltr">
+        <p className="text-base text-[#F3F4F6] leading-9">
+          «{SITE_INFO.brandName}» موقع شخصي معلوماتي وتوثيقي بالكامل؛ يعمل ضمن
+          نطاق العمل الحر المستقل في المملكة العربية السعودية بموجب{' '}
+          <strong className="text-[#E5A93C] font-semibold">وثيقة عمل حر</strong>
+          ، ولا يمثل شركة أو مؤسسة ولا يحمل سجلاً تجارياً، كما لا يعمل كمتجر
+          إلكتروني ولا يستقبل عمليات بيع أو دفع إلكتروني داخل نطاق{' '}
+          <span className="font-mono text-sm text-[#E5A93C]" dir="ltr">
             {SITE_INFO.domain}
           </span>
           .
         </p>
-        <p className="text-base text-zinc-700 leading-8">
-          يُدار العمل الفردي المرتبط بالموقع تحت مظلة العمل الحر المستقل في
-          المملكة العربية السعودية بموجب <strong>وثيقة عمل حر</strong>، ولا يوجد
-          له سجل تجاري.
-        </p>
       </section>
 
-      <section className="space-y-4 pt-8 border-t border-zinc-200">
-        <h2 className="font-serif text-2xl font-bold text-zinc-950">
-          03. القيم التي يلتزم بها الموقع
+      <section className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-6 sm:p-8 space-y-5">
+        <h2 className="text-xl font-bold text-[#E5A93C]">
+          03. ركائز العمل في «{SITE_INFO.brandName}»
         </h2>
-        <dl className="space-y-5 pt-2">
+        <dl className="space-y-5">
           <div>
-            <dt className="text-sm font-semibold text-zinc-900">
-              الوضوح والشفافية
+            <dt className="text-sm font-semibold text-[#F3F4F6]">
+              المثابرة = النجاح
             </dt>
-            <dd className="mt-1 text-sm sm:text-base text-zinc-600 leading-7">
-              الإفصاح الصريح عن طبيعة الموقع، قنوات التواصل الفعلية، والتمييز التام
-              بين الموقع الشخصي والمشاريع المستقلة على النطاقات الفرعية.
+            <dd className="mt-1 text-sm text-[#B8BDC7] leading-7">
+              الاستمرار الهادئ والمنظّم في التعلم والتنفيذ هو القاعدة الأساسية
+              لكل محتوى ومشروع يُبنى هنا.
             </dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-zinc-900">
-              البساطة واحترام وقت الزائر
+            <dt className="text-sm font-semibold text-[#F3F4F6]">
+              الفصل الواضح بين الموقع والمشاريع
             </dt>
-            <dd className="mt-1 text-sm sm:text-base text-zinc-600 leading-7">
-              تصميم ثابت وسريع التصفح يركّز على القراءة المريحة والوصول المباشر
-              للمعلومة دون تعقيد أو حشو غير ضروري.
+            <dd className="mt-1 text-sm text-[#B8BDC7] leading-7">
+              يُشار إلى مشروع {SITE_INFO.separateProject.name} (
+              <span className="font-mono text-xs" dir="ltr">
+                {SITE_INFO.separateProject.domain}
+              </span>
+              ) كمشروع مستقل ومنفصل في نطاقه الفرعي الخاص.
             </dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-zinc-900">
-              الاستقلالية الرقمية
+            <dt className="text-sm font-semibold text-[#F3F4F6]">
+              الشفافية الكاملة مع القارئ
             </dt>
-            <dd className="mt-1 text-sm sm:text-base text-zinc-600 leading-7">
-              الاحتفاظ بمساحة مستقلة على الويب المفتوح لا تخضع لتقلبات خوارزميات
-              منصات التواصل، مع إتاحة التواصل المباشر للجميع.
+            <dd className="mt-1 text-sm text-[#B8BDC7] leading-7">
+              قنوات تواصل حقيقية، سياسة خصوصية واضحة، وتوضيح صريح حول الإعلانات
+              والمشاريع قيد الإعداد.
             </dd>
           </div>
         </dl>
       </section>
 
-      <div className="pt-8 border-t border-zinc-200 flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('transparency')}
-          className="px-4 py-2.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-amber-800 rounded-md transition-colors whitespace-nowrap"
+      <div className="pt-4 flex flex-wrap items-center gap-4">
+        <a
+          href="/transparency"
+          onClick={(e) => handleLink(e, '/transparency')}
+          className="px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap"
         >
-          قراءة بيان الشفافية والهوية
-        </button>
-        <button
-          type="button"
-          onClick={() => onNavigate('contact')}
-          className="px-4 py-2.5 text-xs font-semibold text-zinc-800 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-md transition-colors whitespace-nowrap"
+          الشفافية وبيان الهوية
+        </a>
+        <a
+          href="/contact"
+          onClick={(e) => handleLink(e, '/contact')}
+          className="px-5 py-2.5 text-xs font-semibold text-[#F3F4F6] bg-[#22262F] hover:border-[#E5A93C] border border-[rgba(218,165,58,0.25)] rounded-md transition-colors whitespace-nowrap"
         >
-          التواصل المباشر
-        </button>
+          اتصل بنا
+        </a>
       </div>
     </article>
   );

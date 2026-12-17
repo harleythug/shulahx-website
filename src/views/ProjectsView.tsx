@@ -1,103 +1,73 @@
 import { ExternalLink } from 'lucide-react';
-import { SITE_IMAGES, SITE_INFO, type SiteView } from '../siteConfig';
+import { SITE_IMAGES, SITE_INFO } from '../siteConfig';
+import { IN_PROGRESS_PROJECTS } from '../data/content';
 import { EditorialImage } from '../components/EditorialImage';
 
 interface ProjectsViewProps {
-  onNavigate: (view: SiteView) => void;
+  onNavigate: (path: string) => void;
 }
 
-const PERSONAL_INITIATIVES = [
-  {
-    index: '01.',
-    title: 'مساحة التوثيق والمذكرات الرقمية',
-    scope: 'مبادرة تحريرية شخصية · قيد التطوير المستمر',
-    description:
-      'تدوين ملاحظات مختصرة حول بناء الصفحات الهادئة، تنظيم الأفكار التقنية، وتجارب الويب الساكن عالي الأداء باللغة العربية.',
-  },
-  {
-    index: '02.',
-    title: 'تجارب الواجهات العربية السريعة',
-    scope: 'مبادرة تصميم وتقنية · عمل حر فردي',
-    description:
-      'استكشاف أساليب الطباعة العربية الرقمية، وتحسين تجربة القراءة من اليمين إلى اليسار (RTL)، وتقليل الاعتماد على التعقيد غير اللازم.',
-  },
-  {
-    index: '03.',
-    title: 'مشاركات مجتمعية محلية في المنطقة الشرقية',
-    scope: 'مبادرة معرفية · الدمام، المملكة العربية السعودية',
-    description:
-      'تبادل الخبرات الفردية في مجالات العمل الحر وبناء الحضور الرقمي المستقل مع المهتمين والهواة عبر القنوات المباشرة.',
-  },
-];
-
 export function ProjectsView({ onNavigate }: ProjectsViewProps) {
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
-    <div className="max-w-4xl mx-auto pt-8 sm:pt-12 space-y-16">
-      <header className="space-y-4 pb-8 border-b border-zinc-200">
-        <div className="text-xs font-medium text-amber-800">المبادرات والمشاريع</div>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-zinc-950 leading-tight">
-          المبادرات الفردية والمشاريع المستقلة
+    <div className="max-w-4xl mx-auto pt-10 sm:pt-14 space-y-16">
+      <header className="space-y-4 pb-8 border-b border-[rgba(218,165,58,0.25)]">
+        <div className="text-xs font-semibold text-[#E5A93C]">المشاريع</div>
+        <h1 className="text-3xl sm:text-5xl font-bold text-[#F3F4F6] leading-tight">
+          المشاريع المستقلة والمبادرات قيد التطوير
         </h1>
-        <p className="text-base sm:text-lg text-zinc-600 leading-8 max-w-2xl">
-          يعرض هذا القسم لمحة شفافة عن المسارات الشخصية التي يعمل عليها موقع «
-          {SITE_INFO.brandName}»، مع فصل واضح بين هذه الصفحة التعريفية وبين أي
-          مشروع مستقل يعمل على نطاق فرعي خاص به.
+        <p className="text-base sm:text-lg text-[#B8BDC7] leading-8 max-w-2xl">
+          يعرض هذا القسم المشاريع المرتبطة برحلة «{SITE_INFO.brandName}» بوضوح
+          تأم؛ حيث يظهر المشروع النشط برابطه المباشر، بينما تبقى الأفكار التي ما
+          زالت قيد الإعداد موثّقة كنص تعريفي فقط دون روابط غير مكتملة.
         </p>
       </header>
 
-      {/* Separate Project Spotlight: mihdaq.shulahx.com */}
-      <section className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
+      {/* Active Project: Mihdaq */}
+      <section className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          <div className="md:col-span-5 bg-zinc-900 min-h-[220px]">
+          <div className="md:col-span-5 bg-[#071829] min-h-[240px] flex items-center justify-center">
             <EditorialImage
               src={SITE_IMAGES.mihdaqCoast}
-              alt="مشهد هادئ لساحل الخليج العربي يمثّل مشروع مِحداق (mihdaq.shulahx.com) المستقل"
+              alt="شعار مشروع مِحداق (mihdaq.shulahx.com)"
               fallbackTitle={SITE_INFO.separateProject.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           </div>
 
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="text-xs font-medium text-zinc-500 flex flex-wrap items-center gap-2">
-                <span className="text-amber-800 font-semibold">مشروع مستقل ومنفصل</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono" dir="ltr">
-                  {SITE_INFO.separateProject.domain}
-                </span>
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="text-xs text-[#E5A93C] font-semibold">
+                مشروع نشط ومستقل
               </div>
 
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-950">
-                {SITE_INFO.separateProject.name} ({SITE_INFO.separateProject.domain})
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#E5A93C]">
+                محداق
               </h2>
 
-              <p className="text-sm sm:text-base text-zinc-600 leading-7">
-                «{SITE_INFO.separateProject.name} (
-                <span className="font-mono text-xs text-zinc-900" dir="ltr">
-                  {SITE_INFO.separateProject.domain}
-                </span>
-                )» هو مشروع مستقل قائم بذاته على النطاق الفرعي{' '}
-                <span className="font-mono text-xs text-zinc-900" dir="ltr">
-                  {SITE_INFO.separateProject.url}
-                </span>
-                . يعمل المشروع بصورة منفصلة تماماً عن صفحات هذا الموقع الشخصي، وله
-                مساره الخاص وتفاصيله المستقلة.
+              <p className="text-sm sm:text-base text-[#F3F4F6]/90 leading-8">
+                «محداق» مشروع رقمي مستقل ومخصص لعالم البحر والصيد البحري، يعمل على
+                نطاقه الفرعي المنفصل تماماً عن هذا الموقع الشخصي.
               </p>
 
-              <p className="text-xs text-zinc-500 leading-6">
-                ملاحظة شفافية: إدراج الرابط هنا يأتي بغرض التعريف فقط، ولا يعني
-                اندماج وظائف المشروع داخل الموقع الشخصي {SITE_INFO.domain}.
+              {/* Plain text only — intentionally NO store links */}
+              <p className="pt-2 text-sm font-medium text-[#F3F4F6] border-t border-[rgba(218,165,58,0.18)]">
+                {SITE_INFO.separateProject.mobileAppsNotice}
               </p>
             </div>
 
-            <div>
+            <div className="flex flex-wrap items-center gap-4">
               <a
-                href={SITE_INFO.separateProject.url}
+                href="https://mihdaq.shulahx.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-amber-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
               >
-                <span>الانتقال إلى {SITE_INFO.separateProject.domain}</span>
+                <span>محداق</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -105,51 +75,50 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
         </div>
       </section>
 
-      {/* Personal Initiatives List */}
-      <section className="space-y-6">
-        <div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-950">
-            مبادرات شخصية ضمن {SITE_INFO.brandName}
+      {/* Text-only Note for In-Progress Projects (NO broken buttons or empty links) */}
+      <section className="space-y-6 pt-6 border-t border-[rgba(218,165,58,0.2)]">
+        <div className="space-y-2">
+          <div className="text-xs font-semibold text-[#E5A93C]">
+            قيد الإعداد والدراسة
+          </div>
+          <h2 className="text-2xl font-bold text-[#F3F4F6]">
+            مشاريع أخرى قيد التطوير
           </h2>
-          <p className="mt-2 text-sm text-zinc-600 leading-7">
-            أعمال ومجالات اهتمام فردية ذات طابع معرفي وتوثيقي، لا تتضمن خدمات
-            تجارية أو بيعاً إلكترونياً.
+          <p className="text-sm text-[#B8BDC7] leading-7">
+            المبادرات التالية ما زالت في مرحلة التخطيط والتجهيز الهادئ، ولا توجد
+            لها صفحات أو روابط خارجية حالياً حتى تكتمل بصورتها اللائقة:
           </p>
         </div>
 
-        <div className="divide-y divide-zinc-200 border-t border-b border-zinc-200">
-          {PERSONAL_INITIATIVES.map((item) => (
-            <div key={item.index} className="py-7 grid grid-cols-1 md:grid-cols-12 gap-4">
-              <div className="md:col-span-4 space-y-1">
-                <div className="font-mono text-xs text-amber-800 tabular-nums">
-                  {item.index}
-                </div>
-                <h3 className="text-base font-semibold text-zinc-950">
-                  {item.title}
-                </h3>
-                <div className="text-xs text-zinc-500">{item.scope}</div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {IN_PROGRESS_PROJECTS.map((proj) => (
+            <div
+              key={proj.name}
+              className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-6 space-y-3"
+            >
+              <div className="text-xs font-medium text-[#E5A93C]">
+                {proj.status}
               </div>
-              <div className="md:col-span-8">
-                <p className="text-sm sm:text-base text-zinc-600 leading-8">
-                  {item.description}
-                </p>
-              </div>
+              <h3 className="text-lg font-bold text-[#F3F4F6]">{proj.name}</h3>
+              <p className="text-sm text-[#B8BDC7] leading-7">
+                {proj.description}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
-        <p className="text-sm text-zinc-600">
-          للاستفسار حول أي مبادرة أو للتعاون في إطار العمل الحر، يسعدنا تواصلك.
+      <div className="pt-6 border-t border-[rgba(218,165,58,0.2)] flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-[#B8BDC7]">
+          هل لديك استفسار حول مِحداق أو اقتراح متعلق بالمشاريع القادمة؟
         </p>
-        <button
-          type="button"
-          onClick={() => onNavigate('contact')}
-          className="px-4 py-2.5 text-xs font-semibold text-zinc-900 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-md transition-colors whitespace-nowrap shrink-0"
+        <a
+          href="/contact"
+          onClick={(e) => handleLink(e, '/contact')}
+          className="px-4 py-2.5 text-xs font-semibold text-[#F3F4F6] bg-[#22262F] hover:border-[#E5A93C] border border-[rgba(218,165,58,0.25)] rounded-md transition-colors whitespace-nowrap shrink-0"
         >
-          تواصل مع {SITE_INFO.brandName}
-        </button>
+          اتصل بنا
+        </a>
       </div>
     </div>
   );
