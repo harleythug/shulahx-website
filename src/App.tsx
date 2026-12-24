@@ -74,6 +74,22 @@ export default function App() {
     document.documentElement.lang = 'ar';
     document.documentElement.dir = 'rtl';
     document.title = resolveDocumentTitle(route);
+
+    const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    const canonicalHref =
+      route.view === 'home' || normalizedPath === '/'
+        ? 'https://shulahx.com/'
+        : `https://shulahx.com${normalizedPath}`;
+
+    let canonicalLink = document.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonicalHref;
   }, [route]);
 
   const handleNavigate = (path: string) => {
