@@ -153,20 +153,8 @@ export function ContactView() {
           </div>
 
           <div className="pt-4 border-t border-[rgba(218,165,58,0.18)] text-xs text-[#B8BDC7] leading-6">
-            للاستفسارات الخاصة بمشروع{' '}
-            <a
-              href={SITE_INFO.separateProject.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#E5A93C] hover:underline inline-block"
-            >
-              {SITE_INFO.separateProject.name} (
-              <span className="font-mono" dir="ltr">
-                {SITE_INFO.separateProject.domain}
-              </span>
-              )
-            </a>{' '}
-            المنفصل، يمكنك زيارة النطاق الخاص به مباشرة.
+            أهلاً بك؛ سواء كان لديك استفسار أو فكرة تطبيق تود تحويلها إلى واقع،
+            اترك تفاصيلك وسأعاود التواصل معك بكل اهتمام.
           </div>
         </section>
 

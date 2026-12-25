@@ -126,13 +126,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[#F3F4F6] hover:text-[#E5A93C] transition-colors"
                   >
-                    <span>
-                      {SITE_INFO.separateProject.name} (
-                      <span className="font-mono text-xs" dir="ltr">
-                        {SITE_INFO.separateProject.domain}
-                      </span>
-                      )
-                    </span>
+                    <span>محداق</span>
                     <ExternalLink className="w-3.5 h-3.5 text-[#B8BDC7]" />
                   </a>
                 </dd>

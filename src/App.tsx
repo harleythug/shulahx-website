@@ -21,14 +21,14 @@ function resolveDocumentTitle(route: ParsedRoute): string {
     case 'home':
       return SITE_INFO.brandName;
     case 'story':
-      return `قصتي — ${SITE_INFO.brandName}`;
+      return `مسيرتي — ${SITE_INFO.brandName}`;
     case 'story-detail': {
       const station = STORY_STATIONS.find(
         (s) => s.number === route.stationNumber
       );
       return station
         ? `المحطة ${station.number}: ${station.title} — ${SITE_INFO.brandName}`
-        : `قصتي — ${SITE_INFO.brandName}`;
+        : `مسيرتي — ${SITE_INFO.brandName}`;
     }
     case 'lessons':
       return `الدروس والمقالات — ${SITE_INFO.brandName}`;

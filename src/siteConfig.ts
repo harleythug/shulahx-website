@@ -42,7 +42,7 @@ export const SITE_INFO = {
 export const SITE_IMAGES = {
   logoPrimary: '/shulahx_logo.png',
   logoFallback: '/assets/aistudio/_____________c8362fb4.jpeg',
-  heroFlame: '/src/assets/images/hero_flame_editorial_1797084922102.jpg',
+  heroFlame: '/hero-lantern.jpg',
   mihdaqCoast: '/mihdaq_project.jpg',
 } as const;
 
@@ -54,7 +54,7 @@ export interface NavItem {
 
 export const HEADER_NAV_ITEMS: NavItem[] = [
   { label: 'الرئيسية', path: '/', matchViews: ['home'] },
-  { label: 'قصتي', path: '/story', matchViews: ['story', 'story-detail'] },
+  { label: 'مسيرتي', path: '/story', matchViews: ['story', 'story-detail'] },
   {
     label: 'الدروس والمقالات',
     path: '/lessons',
@@ -92,7 +92,7 @@ export function parsePathname(pathname: string, hash: string): ParsedRoute {
     return { view: 'story' };
   }
 
-  const storyMatch = normalized.match(/^\/story\/([1-9])$/);
+  const storyMatch = normalized.match(/^\/story\/([1-9]\d*)$/);
   if (storyMatch) {
     return { view: 'story-detail', stationNumber: Number(storyMatch[1]) };
   }

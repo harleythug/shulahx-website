@@ -1,20 +1,181 @@
-import { ExternalLink } from 'lucide-react';
-import { SITE_IMAGES, SITE_INFO } from '../siteConfig';
-import { IN_PROGRESS_PROJECTS } from '../data/content';
-import { EditorialImage } from '../components/EditorialImage';
+import { useState } from 'react';
+import { Flame, Globe, Home, Sparkles, Sprout } from 'lucide-react';
+import { SITE_INFO } from '../siteConfig';
+import {
+  PROJECTS,
+  type ProjectItem,
+  type ProjectPlatform,
+} from '../data/content';
 
 interface ProjectsViewProps {
   onNavigate: (path: string) => void;
 }
 
+function ProjectLogo({ project }: { project: ProjectItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (project.logoImage && !imgFailed) {
+    return (
+      <div
+        className={`w-12 h-12 rounded-full overflow-hidden border border-[rgba(218,165,58,0.35)] shrink-0 flex items-center justify-center ${
+          project.logoBgClass ?? 'bg-[#16181D]'
+        }`}
+      >
+        <img
+          src={project.logoImage}
+          alt={project.logoAlt ?? project.name}
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  const renderFallbackIcon = () => {
+    switch (project.iconKey) {
+      case 'sprout':
+        return <Sprout className="w-5 h-5 text-[#E5A93C]" />;
+      case 'sparkles':
+        return <Sparkles className="w-5 h-5 text-[#E5A93C]" />;
+      case 'home':
+        return <Home className="w-5 h-5 text-[#E5A93C]" />;
+      default:
+        return <Flame className="w-5 h-5 text-[#E5A93C]" />;
+    }
+  };
+
+  return (
+    <div
+      className="w-12 h-12 rounded-full border border-[rgba(218,165,58,0.3)] bg-[#16181D] shrink-0 flex items-center justify-center"
+      aria-hidden="true"
+    >
+      {renderFallbackIcon()}
+    </div>
+  );
+}
+
+function PlatformIcon({
+  platform,
+  className,
+}: {
+  platform: ProjectPlatform;
+  className: string;
+}) {
+  if (platform === 'web') {
+    return <Globe className={className} aria-hidden="true" />;
+  }
+
+  if (platform === 'android') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className={className}
+        aria-hidden="true"
+      >
+        <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.82 1.13-1.97 1.01-3.11-.98.04-2.16.65-2.86 1.47-.62.72-1.17 1.89-1.02 3.01 1.09.08 2.2-.55 2.87-1.37z" />
+    </svg>
+  );
+}
+
+const PLATFORM_LABELS: Record<ProjectPlatform, string> = {
+  web: 'الويب',
+  android: 'أندرويد',
+  apple: 'أبل',
+};
+
+function PlatformIconSlot({
+  platform,
+  href,
+  projectName,
+}: {
+  platform: ProjectPlatform;
+  href?: string;
+  projectName: string;
+}) {
+  const label = PLATFORM_LABELS[platform];
+
+  if (href?.trim()) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${projectName} — ${label}`}
+        title={`${projectName} (${label})`}
+        className="inline-flex items-center justify-center text-[#E5A93C] hover:text-[#F3F4F6] transition-colors"
+      >
+        <PlatformIcon platform={platform} className="w-5 h-5 shrink-0" />
+      </a>
+    );
+  }
+
+  return (
+    <span
+      aria-label={`${label} — غير متوفر حالياً`}
+      title={`${label} — غير متوفر حالياً`}
+      className="inline-flex items-center justify-center text-[#6B7280]/70"
+    >
+      <PlatformIcon platform={platform} className="w-5 h-5 shrink-0" />
+    </span>
+  );
+}
+
+function hasActivePlatformLink(project: ProjectItem): boolean {
+  return Boolean(
+    project.platformLinks.web?.trim() ||
+      project.platformLinks.android?.trim() ||
+      project.platformLinks.apple?.trim()
+  );
+}
+
+function getProjectSortRank(project: ProjectItem): number {
+  const status = project.status.trim();
+  if (
+    status.includes('مكتمل') ||
+    status.includes('منجز') ||
+    hasActivePlatformLink(project)
+  ) {
+    return 0;
+  }
+  if (status.includes('تحت الإنجاز')) {
+    return 1;
+  }
+  if (status.includes('قيد التطوير')) {
+    return 2;
+  }
+  return 3;
+}
+
 export function ProjectsView({ onNavigate }: ProjectsViewProps) {
+  const sortedProjects = PROJECTS.map((project, index) => ({
+    project,
+    index,
+    rank: getProjectSortRank(project),
+  }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((entry) => entry.project);
+
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
   };
 
   return (
-    <div className="max-w-4xl mx-auto pt-10 sm:pt-14 space-y-16">
+    <div className="w-full pt-10 sm:pt-14 space-y-12">
       <header className="space-y-4 pb-8 border-b border-[rgba(218,165,58,0.25)]">
         <div className="text-xs font-semibold text-[#E5A93C]">المشاريع</div>
         <h1 className="text-3xl sm:text-5xl font-bold text-[#F3F4F6] leading-tight">
@@ -22,90 +183,67 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
         </h1>
         <p className="text-base sm:text-lg text-[#B8BDC7] leading-8 max-w-2xl">
           يعرض هذا القسم المشاريع المرتبطة برحلة «{SITE_INFO.brandName}» بوضوح
-          تأم؛ حيث يظهر المشروع النشط برابطه المباشر، بينما تبقى الأفكار التي ما
-          زالت قيد الإعداد موثّقة كنص تعريفي فقط دون روابط غير مكتملة.
+          تام؛ حيث تظهر المنصات الجاهزة بأيقونة ذهبية قابلة للفتح المباشر، بينما
+          تبقى المنصات قيد التطوير بلون رمادي هادئ حتى تكتمل.
         </p>
       </header>
 
-      {/* Active Project: Mihdaq */}
-      <section className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          <div className="md:col-span-5 bg-[#071829] min-h-[240px] flex items-center justify-center">
-            <EditorialImage
-              src={SITE_IMAGES.mihdaqCoast}
-              alt="شعار مشروع مِحداق (mihdaq.shulahx.com)"
-              fallbackTitle={SITE_INFO.separateProject.name}
-              className="w-full h-full object-contain"
-            />
-          </div>
-
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div className="text-xs text-[#E5A93C] font-semibold">
-                مشروع نشط ومستقل
+      {/* Equal-Height 4-Column Projects Grid */}
+      <section
+        aria-label="قائمة المشاريع"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 auto-rows-fr"
+      >
+        {sortedProjects.map((project) => (
+          <article
+            key={project.id}
+            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-5 flex flex-col justify-between gap-4 h-full transition-colors"
+          >
+            <div className="space-y-3">
+              {/* TOP ROW (RTL): Title & Status on FAR RIGHT, Circular Logo on FAR LEFT */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 text-right">
+                  <h2 className="text-base font-bold text-[#F3F4F6] leading-snug">
+                    {project.name}
+                  </h2>
+                  <p className="text-[11px] font-medium text-[#B8BDC7] mt-0.5">
+                    {project.status}
+                  </p>
+                </div>
+                <ProjectLogo project={project} />
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#E5A93C]">
-                محداق
-              </h2>
-
-              <p className="text-sm sm:text-base text-[#F3F4F6]/90 leading-8">
-                «محداق» مشروع رقمي مستقل ومخصص لعالم البحر والصيد البحري، يعمل على
-                نطاقه الفرعي المنفصل تماماً عن هذا الموقع الشخصي.
-              </p>
-
-              {/* Plain text only — intentionally NO store links */}
-              <p className="pt-2 text-sm font-medium text-[#F3F4F6] border-t border-[rgba(218,165,58,0.18)]">
-                {SITE_INFO.separateProject.mobileAppsNotice}
+              {/* Concise 1-2 line description, no divider line, no ellipsis */}
+              <p className="text-xs text-[#B8BDC7] leading-5">
+                {project.description}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="https://mihdaq.shulahx.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>محداق</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Text-only Note for In-Progress Projects (NO broken buttons or empty links) */}
-      <section className="space-y-6 pt-6 border-t border-[rgba(218,165,58,0.2)]">
-        <div className="space-y-2">
-          <div className="text-xs font-semibold text-[#E5A93C]">
-            قيد الإعداد والدراسة
-          </div>
-          <h2 className="text-2xl font-bold text-[#F3F4F6]">
-            مشاريع أخرى قيد التطوير
-          </h2>
-          <p className="text-sm text-[#B8BDC7] leading-7">
-            المبادرات التالية ما زالت في مرحلة التخطيط والتجهيز الهادئ، ولا توجد
-            لها صفحات أو روابط خارجية حالياً حتى تكتمل بصورتها اللائقة:
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {IN_PROGRESS_PROJECTS.map((proj) => (
-            <div
-              key={proj.name}
-              className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-6 space-y-3"
-            >
-              <div className="text-xs font-medium text-[#E5A93C]">
-                {proj.status}
+            {/* BOTTOM ROW: Explicit LTR 3-column alignment — Apple left, Android center, Web right */}
+            <div dir="ltr" className="grid grid-cols-3 items-center pt-1">
+              <div className="justify-self-start">
+                <PlatformIconSlot
+                  platform="apple"
+                  href={project.platformLinks.apple}
+                  projectName={project.name}
+                />
               </div>
-              <h3 className="text-lg font-bold text-[#F3F4F6]">{proj.name}</h3>
-              <p className="text-sm text-[#B8BDC7] leading-7">
-                {proj.description}
-              </p>
+              <div className="justify-self-center">
+                <PlatformIconSlot
+                  platform="android"
+                  href={project.platformLinks.android}
+                  projectName={project.name}
+                />
+              </div>
+              <div className="justify-self-end">
+                <PlatformIconSlot
+                  platform="web"
+                  href={project.platformLinks.web}
+                  projectName={project.name}
+                />
+              </div>
             </div>
-          ))}
-        </div>
+          </article>
+        ))}
       </section>
 
       <div className="pt-6 border-t border-[rgba(218,165,58,0.2)] flex flex-wrap items-center justify-between gap-4">

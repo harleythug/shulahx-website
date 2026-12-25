@@ -1,3 +1,5 @@
+import { SITE_IMAGES, SITE_INFO } from '../siteConfig';
+
 export interface StoryStation {
   number: number;
   title: string;
@@ -12,6 +14,7 @@ export interface LessonArticle {
   title: string;
   category: string;
   date: string;
+  publishedAt?: string;
   readTime: string;
   featured?: boolean;
   summary: string;
@@ -22,10 +25,24 @@ export interface LessonArticle {
   }>;
 }
 
-export interface InProgressProject {
+export type ProjectPlatform = 'web' | 'android' | 'apple';
+
+export interface ProjectPlatformLinks {
+  web?: string;
+  android?: string;
+  apple?: string;
+}
+
+export interface ProjectItem {
+  id: string;
   name: string;
   status: string;
   description: string;
+  logoImage?: string;
+  logoAlt?: string;
+  logoBgClass?: string;
+  iconKey?: 'sprout' | 'sparkles' | 'home';
+  platformLinks: ProjectPlatformLinks;
 }
 
 export const STORY_STATIONS: StoryStation[] = [
@@ -45,7 +62,7 @@ export const STORY_STATIONS: StoryStation[] = [
   },
   {
     number: 2,
-    title: 'اكتشاف معادلة «المثابرة = النجاح»',
+    title: 'معادلة النجاح',
     phase: 'المحطة الثانية · بناء القاعدة الأساسية',
     summary:
       'التحول من الاعتماد على الحماس المؤقت إلى تبنّي الاستمرارية الهادئة كمنهج يومي ثابت في الحياة والعمل.',
@@ -115,7 +132,7 @@ export const STORY_STATIONS: StoryStation[] = [
   },
   {
     number: 7,
-    title: 'ولادة مشروع مِحداق (mihdaq.shulahx.com)',
+    title: 'ولادة مشروع مِحداق',
     phase: 'المحطة السابعة · من الشغف إلى مبادرة مستقلة',
     summary:
       'تحويل الاهتمام بالصيد البحري وتفاصيل الساحل إلى مشروع رقمي مستقل يعمل على نطاقه الفرعي الخاص.',
@@ -159,10 +176,32 @@ export const STORY_STATIONS: StoryStation[] = [
 
 export const LESSON_ARTICLES: LessonArticle[] = [
   {
+    slug: 'curiosity-builds-future-bill-gates',
+    title: 'كيف يصنع الفضول مستقبلاً؟ قصة بيل غيتس',
+    category: 'الدروس والمقالات',
+    date: 'ديسمبر 2026',
+    publishedAt: '2026-12-24',
+    readTime: '3 دقائق قراءة',
+    summary:
+      'كيف حوّل الفضول المعرفي والمثابرة بيل غيتس من طالب يكتشف الحاسوب في سياتل إلى مؤسس «مايكروسوفت».',
+    sections: [
+      {
+        heading: '',
+        paragraphs: [
+          'غالباً ما ننظر إلى قادة التكنولوجيا على أنهم أصحاب حظ استثنائي، لكن الحقيقة أن معظم الإنجازات الكبرى تبدأ بسؤال بسيط وشغف لفهم الأشياء. إن الفضول المعرفي هو الشرارة التي تحوّل الإنسان من مجرد مستهلك عادي إلى صانعٍ للمستقبل، وقصة البدايات الأولى لمؤسس شركة «مايكروسوفت»، بيل غيتس، تقدم للأجيال أصدق برهان على ذلك.',
+          'في عام 1968، وبينما كانت أجهزة الحاسوب ضخمة ونادرة، أُتيحت للفتى بيل غيتس ذي الثلاثة عشر عاماً فرصة تجربة أحدها في مدرسته بمدينة سياتل. لم يكتفِ غيتس وصديقه بول ألين باللعب والتسلية كباقي الطلاب، بل دفعهما فضولهما لمعرفة كيف يعمل الجهاز من الداخل، ليكتب بيل أول برنامج له في مقتبل مراهقته. وعندما نفدت ساعات التدريب المدرسية، لم يستسلما؛ بل اتفقا مع شركة محلية على اكتشاف ثغرات أنظمتها مقابل استخدام الحواسيب مجاناً ليلاً، ليقضي غيتس آلاف الساعات في القراءة والبرمجة والتجربة.',
+          'ولم يتوقف هذا الفضول عند النظريات، بل تحول في سن الخامسة عشرة إلى مشروع عملي لتحليل بيانات حركة المرور في مدينتهما، ورغم تعثره لاحقاً، فإنه منحهما خبرة مبكرة في عالم الأعمال وحل المشكلات. وبحلول عام 1975، ومع ظهور بوادر الحواسيب الشخصية الصغيرة، التقطت عينا غيتس الفضوليتان إشارة المستقبل؛ فترك دراسته في جامعة هارفارد وأسس مع صديقه شركة «مايكروسوفت»، واضعين رؤية بدت خيالية وقتها: «حاسوب على كل مكتب وفي كل منزل».',
+          'تترك هذه القصة رسالة واضحة للأجيال الجديدة: المستقبل لا يُمنح لمن ينتظره، بل يُصنع بأيدي من يملكون جرأة السؤال وشغف الاكتشاف. فالأدوات تتغير باستمرار، لكن الفضول المعرفي والمثابرة يظلان البوصلة التي تقود نحو الفرص الحقيقية، وتحوّل الشغف الصغير إلى أثرٍ يمتد عبر الزمن.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'first-app-without-coding',
     title: 'كيف تبدأ بناء مشروعك أو تطبيقك الأول بدون خبرة برمجية؟',
     category: 'مقال عملي · بناء المشاريع',
     date: 'ديسمبر 2026',
+    publishedAt: '2026-12-17',
     readTime: '6 دقائق قراءة',
     featured: true,
     summary:
@@ -220,6 +259,7 @@ export const LESSON_ARTICLES: LessonArticle[] = [
     title: 'قواعد التجهيز والاحتياط قبل أي رحلة صيد بحري',
     category: 'مقال عملي · البحر والسلامة',
     date: 'ديسمبر 2026',
+    publishedAt: '2026-12-16',
     readTime: '6 دقائق قراءة',
     featured: true,
     summary:
@@ -271,6 +311,7 @@ export const LESSON_ARTICLES: LessonArticle[] = [
     title: 'لماذا تنتصر المثابرة الهادئة على الاندفاع المؤقت؟',
     category: 'تأملات · المثابرة = النجاح',
     date: 'نوفمبر 2026',
+    publishedAt: '2026-11-20',
     readTime: '4 دقائق قراءة',
     summary:
       'نظرة متأنية في الفارق بين العمل القائم على الانفعال اللحظي وبين البناء التراكمي الذي يصنع نتائج حقيقية على المدى المتوسط والبعيد.',
@@ -295,6 +336,7 @@ export const LESSON_ARTICLES: LessonArticle[] = [
     title: 'تنظيم الأفكار الرقمية قبل إطلاق أي مشروع مستقل',
     category: 'دروس ميدانية · التخطيط',
     date: 'نوفمبر 2026',
+    publishedAt: '2026-11-10',
     readTime: '4 دقائق قراءة',
     summary:
       'كيف تفصل بين الأفكار الجاهزة للتنفيذ وبين الأفكار التي ما زالت تحتاج إلى نضج ودراسة دون أن تفقد حماسك أو تشتّت جهدك.',
@@ -318,6 +360,7 @@ export const LESSON_ARTICLES: LessonArticle[] = [
     title: 'الشفافية والبساطة في بناء الحضور الشخصي على الويب',
     category: 'دروس ميدانية · الهوية الرقمية',
     date: 'أكتوبر 2026',
+    publishedAt: '2026-10-15',
     readTime: '3 دقائق قراءة',
     summary:
       'لماذا يفضّل القارئ موقعاً شخصياً صادقاً وواضح الحدود على الصفحات المزدحمة بالشعارات المبالغ فيها.',
@@ -333,23 +376,104 @@ export const LESSON_ARTICLES: LessonArticle[] = [
   },
 ];
 
-export const IN_PROGRESS_PROJECTS: InProgressProject[] = [
+const ARABIC_MONTHS: Record<string, number> = {
+  يناير: 1,
+  فبراير: 2,
+  مارس: 3,
+  أبريل: 4,
+  ابريل: 4,
+  مايو: 5,
+  يونيو: 6,
+  يوليو: 7,
+  أغسطس: 8,
+  اغسطس: 8,
+  سبتمبر: 9,
+  أكتوبر: 10,
+  اكتوبر: 10,
+  نوفمبر: 11,
+  ديسمبر: 12,
+};
+
+function getArticleTimestamp(article: LessonArticle): number {
+  if (article.publishedAt) {
+    const parsed = Date.parse(article.publishedAt);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  const match = article.date.trim().match(/^(\S+)\s+(\d{4})$/);
+  if (match) {
+    const month = ARABIC_MONTHS[match[1]] ?? 1;
+    const year = Number(match[2]);
+    return Date.UTC(year, month - 1, 1);
+  }
+  return 0;
+}
+
+export function getSortedLessons(
+  articles: readonly LessonArticle[] = LESSON_ARTICLES
+): LessonArticle[] {
+  return articles
+    .map((article, index) => ({
+      article,
+      index,
+      timestamp: getArticleTimestamp(article),
+    }))
+    .sort((a, b) => b.timestamp - a.timestamp || a.index - b.index)
+    .map((entry) => entry.article);
+}
+
+export const PROJECTS: ProjectItem[] = [
   {
-    name: 'نماء',
-    status: 'قيد الإعداد والتخطيط',
+    id: 'mihdaq',
+    name: 'مِحداق',
+    status: 'تحت الإنجاز',
     description:
-      'مبادرة شخصية قيد الدراسة والتنظيم، سيتم مشاركة تفاصيلها فور اكتمال صورتها الأولية ونضوج تجربتها.',
+      'تطبيق لعالم الصيد البحري وتنظيم معلومات الصيد والرحلات بمساعدة الذكاء الاصطناعي',
+    logoImage: SITE_IMAGES.mihdaqCoast,
+    logoAlt: 'شعار مشروع مِحداق (mihdaq.shulahx.com)',
+    logoBgClass: 'bg-[#071829]',
+    platformLinks: {
+      web: SITE_INFO.separateProject.url,
+    },
   },
   {
+    id: 'namaa',
+    name: 'مبادرة نماء',
+    status: 'قيد التطوير',
+    description:
+      'مبادرة تقنية لتمكين وتطوير الحلول الرقمية ودعم المشاريع الناشئة.',
+    iconKey: 'sprout',
+    platformLinks: {},
+  },
+  {
+    id: 'serene-spa',
     name: 'سيرين سبا',
-    status: 'قيد الدراسة والتطوير',
+    status: 'قيد التطوير',
     description:
-      'فكرة مشروع خدمي يجري العمل على ترتيب تفاصيله وتصوره المبدئي في مرحلة التخطيط الأولية.',
+      'منصة رقمية متكاملة لخدمات العناية والاسترخاء والصحة والعافية.',
+    iconKey: 'sparkles',
+    platformLinks: {},
   },
   {
+    id: 'family-apps',
     name: 'تطبيقات الأسرة',
-    status: 'قيد التجهيز',
+    status: 'قيد التطوير',
     description:
-      'مجموعة أفكار لتطبيقات أسرية يومية هادئة وبسيطة تهدف لتنظيم التفاصيل العائلية بأسلوب عملي مريح.',
+      'مجموعة تطبيقات وحلول ذكية لتسهيل وتنظيم الحياة اليومية للأسر.',
+    iconKey: 'home',
+    platformLinks: {},
   },
 ];
+
+export function getCompletedPlatformCounts(
+  projects: readonly ProjectItem[] = PROJECTS
+): Record<ProjectPlatform, number> {
+  return projects.reduce<Record<ProjectPlatform, number>>(
+    (counts, project) => {
+      if (project.platformLinks.web?.trim()) counts.web += 1;
+      if (project.platformLinks.android?.trim()) counts.android += 1;
+      if (project.platformLinks.apple?.trim()) counts.apple += 1;
+      return counts;
+    },
+    { web: 0, android: 0, apple: 0 }
+  );
+}

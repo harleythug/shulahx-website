@@ -53,8 +53,13 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
               <Flame className="w-5 h-5 text-[#E5A93C]" />
             </span>
           )}
-          <span className="text-xl font-bold tracking-tight text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
-            {SITE_INFO.brandName}
+          <span className="flex flex-col leading-tight">
+            <span className="text-xl font-bold tracking-tight text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
+              {SITE_INFO.brandName}
+            </span>
+            <span className="text-xs font-medium text-[#B8BDC7] mt-0.5">
+              {SITE_INFO.motto}
+            </span>
           </span>
         </a>
 

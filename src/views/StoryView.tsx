@@ -7,88 +7,52 @@ interface StoryViewProps {
 }
 
 export function StoryView({ onNavigate }: StoryViewProps) {
+  const displayStations = [...STORY_STATIONS].sort(
+    (a, b) => b.number - a.number
+  );
+
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
   };
 
   return (
-    <div className="max-w-4xl mx-auto pt-10 sm:pt-14 space-y-14">
+    <div className="max-w-4xl mx-auto pt-10 sm:pt-14 space-y-12">
       <header className="space-y-4 pb-8 border-b border-[rgba(218,165,58,0.25)]">
         <div className="text-xs font-semibold text-[#E5A93C]">
-          قصتي · {SITE_INFO.motto}
+          مسيرتي · {SITE_INFO.motto}
         </div>
         <h1 className="text-3xl sm:text-5xl font-bold text-[#F3F4F6] leading-tight">
-          محطات الرحلة الشخصية (1 إلى 9)
+          محطات الرحلة الشخصية (1 إلى {STORY_STATIONS.length})
         </h1>
         <p className="text-base sm:text-lg text-[#B8BDC7] leading-8 max-w-2xl">
-          تسع محطات مترابطة توثّق كيف تشكّلت تجربة «{SITE_INFO.brandName}» خطوة
-          بخطوة؛ يمكنك قراءة ملخص كل محطة هنا أو فتح أي محطة في صفحتها المستقلة
-          لقراءتها كاملة بهدوء.
+          محطات مترابطة توثّق كيف تشكّلت تجربة «{SITE_INFO.brandName}» خطوة
+          بخطوة؛ اختر أي محطة لقراءتها كاملة في صفحتها المستقلة.
         </p>
       </header>
 
-      {/* Quick Station Number Bar (1..9) */}
-      <nav aria-label="الانتقال السريع بين المحطات" className="flex flex-wrap gap-2">
-        {STORY_STATIONS.map((station) => (
+      {/* Uniform Equal-Height Station Grid */}
+      <nav
+        aria-label="محطات مسيرتي"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 auto-rows-fr"
+      >
+        {displayStations.map((station) => (
           <a
             key={station.number}
             href={`/story/${station.number}`}
             onClick={(e) => handleLink(e, `/story/${station.number}`)}
-            className="px-3.5 py-2 text-xs font-semibold font-mono tabular-nums text-[#F3F4F6] bg-[#22262F] hover:bg-[#E5A93C] hover:text-[#16181D] border border-[rgba(218,165,58,0.25)] rounded-md transition-colors whitespace-nowrap shrink-0"
+            title={station.title}
+            className="group h-full min-w-0 w-full text-right rounded-xl px-4 py-3.5 bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:bg-[#E5A93C]/10 transition-colors flex flex-col justify-center gap-1.5"
           >
-            المحطة {station.number}
+            <span className="text-xs font-mono tabular-nums font-semibold text-[#E5A93C]">
+              المحطة {station.number}
+            </span>
+            <span className="block w-full truncate text-sm font-semibold text-[#F3F4F6]/90 group-hover:text-[#F3F4F6] transition-colors">
+              {station.title}
+            </span>
           </a>
         ))}
       </nav>
-
-      {/* All 9 Numbered Stations */}
-      <div className="space-y-6">
-        {STORY_STATIONS.map((station) => (
-          <article
-            key={station.number}
-            id={`station-${station.number}`}
-            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-6 sm:p-8 space-y-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-[#B8BDC7] flex items-center gap-2">
-                <span className="font-mono tabular-nums text-[#E5A93C] font-semibold">
-                  0{station.number}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{station.phase}</span>
-              </div>
-              <a
-                href={`/story/${station.number}`}
-                onClick={(e) => handleLink(e, `/story/${station.number}`)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5A93C] hover:underline whitespace-nowrap shrink-0"
-              >
-                <span>قراءة المحطة كاملة</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-bold text-[#E5A93C] leading-snug">
-              <a
-                href={`/story/${station.number}`}
-                onClick={(e) => handleLink(e, `/story/${station.number}`)}
-                className="hover:text-[#F3F4F6] transition-colors"
-              >
-                {station.number}. {station.title}
-              </a>
-            </h2>
-
-            <p className="text-sm sm:text-base text-[#F3F4F6]/90 leading-8">
-              {station.paragraphs[0]}
-            </p>
-
-            <div className="pt-3 border-t border-[rgba(218,165,58,0.16)] text-xs sm:text-sm text-[#B8BDC7] leading-7">
-              <span className="text-[#E5A93C] font-semibold">الخلاصة: </span>
-              {station.takeaway}
-            </div>
-          </article>
-        ))}
-      </div>
     </div>
   );
 }
@@ -120,7 +84,7 @@ export function StoryStationDetailView({
           onClick={(e) => handleLink(e, '/story')}
           className="text-[#E5A93C] hover:underline"
         >
-          قصتي (المحطات 1–9)
+          مسيرتي (المحطات 1–{STORY_STATIONS.length})
         </a>
         <span aria-hidden="true">/</span>
         <span className="font-mono tabular-nums">المحطة {station.number}</span>
