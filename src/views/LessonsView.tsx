@@ -1,5 +1,7 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { getSortedLessons, LESSON_ARTICLES } from '../data/content';
+import { getReadArticleSlugs, markArticleAsRead } from '../utils/readArticles';
 
 interface LessonsViewProps {
   onNavigate: (path: string) => void;
@@ -7,9 +9,28 @@ interface LessonsViewProps {
 
 export function LessonsView({ onNavigate }: LessonsViewProps) {
   const sortedArticles = getSortedLessons(LESSON_ARTICLES);
-  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+  const [readSlugs, setReadSlugs] = useState<Set<string>>(() =>
+    getReadArticleSlugs()
+  );
+
+  useEffect(() => {
+    const syncReadState = () => setReadSlugs(getReadArticleSlugs());
+    syncReadState();
+    window.addEventListener('storage', syncReadState);
+    window.addEventListener('focus', syncReadState);
+    return () => {
+      window.removeEventListener('storage', syncReadState);
+      window.removeEventListener('focus', syncReadState);
+    };
+  }, []);
+
+  const handleArticleClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    slug: string
+  ) => {
     e.preventDefault();
-    onNavigate(path);
+    setReadSlugs(markArticleAsRead(slug));
+    onNavigate(`/lessons/${slug}`);
   };
 
   return (
@@ -34,17 +55,30 @@ export function LessonsView({ onNavigate }: LessonsViewProps) {
       >
         {sortedArticles.map((article, index) => {
           const articleNumber = sortedArticles.length - index;
+          const isRead = readSlugs.has(article.slug);
           return (
             <a
               key={article.slug}
               href={`/lessons/${article.slug}`}
-              onClick={(e) => handleLink(e, `/lessons/${article.slug}`)}
+              onClick={(e) => handleArticleClick(e, article.slug)}
               title={article.title}
-              className="group h-full min-w-0 w-full text-right rounded-xl px-4 py-3.5 bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:bg-[#E5A93C]/10 transition-colors flex flex-col justify-center gap-1.5"
+              className={`group relative h-full min-w-0 w-full text-right rounded-xl px-4 py-3.5 bg-[#22262F] border flex flex-col justify-center gap-2 transition-[opacity,filter,border-color,background-color] duration-250 ease-out ${
+                isRead
+                  ? 'opacity-[0.58] blur-[0.45px] border-[rgba(212,168,67,0.22)] hover:opacity-[0.82] hover:blur-0 hover:border-[#E5A93C] hover:bg-[#E5A93C]/10'
+                  : 'border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:bg-[#E5A93C]/10'
+              }`}
             >
-              <span className="text-xs font-mono tabular-nums font-semibold text-[#E5A93C]">
-                مقال {articleNumber}
-              </span>
+              <div className="flex items-center justify-between gap-3 min-h-[22px]">
+                <span className="text-xs font-mono tabular-nums font-semibold text-[#E5A93C]">
+                  مقال {articleNumber}
+                </span>
+                {isRead && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold text-[#E5B84B] bg-[rgba(212,168,67,0.14)] border border-[rgba(212,168,67,0.35)] whitespace-nowrap shrink-0">
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                    <span>مقروء</span>
+                  </span>
+                )}
+              </div>
               <span className="block w-full truncate text-sm font-semibold text-[#F3F4F6]/90 group-hover:text-[#F3F4F6] transition-colors">
                 {article.title}
               </span>
@@ -67,6 +101,10 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
   const article = index >= 0 ? sortedArticles[index] : sortedArticles[0];
   const nextArticle =
     sortedArticles[(index >= 0 ? index + 1 : 1) % sortedArticles.length];
+
+  useEffect(() => {
+    markArticleAsRead(article.slug);
+  }, [article.slug]);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();

@@ -1,4 +1,3 @@
-import { ExternalLink } from 'lucide-react';
 import {
   FOOTER_LEGAL_LINKS,
   HEADER_NAV_ITEMS,
@@ -33,8 +32,6 @@ export function Footer({ onNavigate }: FooterProps) {
               <span>{SITE_INFO.location}</span>
               <span aria-hidden="true">·</span>
               <span>وثيقة عمل حر</span>
-              <span aria-hidden="true">·</span>
-              <span>بدون سجل تجاري</span>
             </div>
           </div>
 
@@ -76,62 +73,32 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
           </div>
 
-          {/* Direct Contact & Separate Project */}
+          {/* Direct Contact */}
           <div className="md:col-span-3 space-y-3">
             <h2 className="text-xs font-semibold text-[#E5A93C]">
               التواصل المباشر
             </h2>
-            <dl className="space-y-3 text-sm">
-              <div>
-                <dt className="text-xs text-[#B8BDC7]">البريد الإلكتروني</dt>
-                <dd className="mt-1">
-                  <a
-                    href={`mailto:${SITE_INFO.email}`}
-                    dir="ltr"
-                    className="font-mono text-[#F3F4F6] hover:text-[#E5A93C] transition-colors inline-block"
-                  >
-                    {SITE_INFO.email}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#B8BDC7]">الهاتف وواتساب</dt>
-                <dd className="mt-1 flex flex-wrap items-center gap-2.5">
-                  <a
-                    href={`tel:${SITE_INFO.phoneTel}`}
-                    dir="ltr"
-                    className="font-mono tabular-nums text-[#F3F4F6] hover:text-[#E5A93C] transition-colors"
-                  >
-                    {SITE_INFO.phoneDisplay}
-                  </a>
-                  <span className="text-[#B8BDC7]/50" aria-hidden="true">
-                    ·
-                  </span>
-                  <a
-                    href={SITE_INFO.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-[#E5A93C] hover:underline"
-                  >
-                    واتساب
-                  </a>
-                </dd>
-              </div>
-              <div className="pt-1">
-                <dt className="text-xs text-[#B8BDC7]">مشروع مستقل ومنفصل</dt>
-                <dd className="mt-1">
-                  <a
-                    href={SITE_INFO.separateProject.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#F3F4F6] hover:text-[#E5A93C] transition-colors"
-                  >
-                    <span>محداق</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#B8BDC7]" />
-                  </a>
-                </dd>
-              </div>
-            </dl>
+            <ul className="space-y-2.5 text-sm text-[#F3F4F6]">
+              <li>
+                <a
+                  href="/contact"
+                  onClick={(e) => handleLinkClick(e, '/contact')}
+                  className="hover:text-[#E5A93C] transition-colors"
+                >
+                  البريد الإلكتروني
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SITE_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#E5A93C] transition-colors"
+                >
+                  واتساب
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 

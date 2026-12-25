@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Compass, ExternalLink, Globe, Layers } from 'lucide-react';
+import { ArrowLeft, BookOpen, Compass, Globe, Layers } from 'lucide-react';
 import { SITE_IMAGES, SITE_INFO } from '../siteConfig';
 import {
   getCompletedPlatformCounts,
@@ -13,7 +13,6 @@ interface HomeViewProps {
 }
 
 export function HomeView({ onNavigate }: HomeViewProps) {
-  const featuredLessons = LESSON_ARTICLES.filter((a) => a.featured);
   const completedPlatformCounts = getCompletedPlatformCounts(PROJECTS);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -185,113 +184,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             </div>
           </a>
-        </div>
-      </section>
-
-      {/* Featured Practical Articles */}
-      <section className="space-y-8 pt-6 border-t border-[rgba(218,165,58,0.2)]">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-[#E5A93C]">
-              مقالات عملية مختارة
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#F3F4F6]">
-              خلاصات تطبيقية جاهزة للقراءة
-            </h2>
-          </div>
-          <a
-            href="/lessons"
-            onClick={(e) => handleLink(e, '/lessons')}
-            className="text-xs font-semibold text-[#E5A93C] hover:underline whitespace-nowrap"
-          >
-            عرض جميع الدروس والمقالات
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {featuredLessons.map((article) => (
-            <a
-              key={article.slug}
-              href={`/lessons/${article.slug}`}
-              onClick={(e) => handleLink(e, `/lessons/${article.slug}`)}
-              className="group bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-5 transition-colors"
-            >
-              <div className="space-y-3">
-                <div className="text-xs text-[#B8BDC7] flex flex-wrap items-center gap-2">
-                  <span className="text-[#E5A93C] font-medium">
-                    {article.category}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{article.date}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{article.readTime}</span>
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#F3F4F6] group-hover:text-[#E5A93C] leading-snug transition-colors">
-                  {article.title}
-                </h3>
-                <p className="text-sm text-[#B8BDC7] leading-8">
-                  {article.summary}
-                </p>
-              </div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
-                <span>قراءة المقال كاملاً</span>
-                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* Calm Spotlight on Mihdaq */}
-      <section className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 bg-[#071829] min-h-[220px] flex items-center justify-center">
-            <EditorialImage
-              src={SITE_IMAGES.mihdaqCoast}
-              alt="شعار مشروع مِحداق (mihdaq.shulahx.com)"
-              fallbackTitle={SITE_INFO.separateProject.name}
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-4">
-            <div className="text-xs text-[#E5A93C] font-semibold">
-              مشروع مستقل ومنفصل
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#E5A93C]">
-              محداق
-            </h2>
-
-            <p className="text-sm sm:text-base text-[#F3F4F6]/90 leading-8">
-              مشروع بحري رقمي مستقل يعمل على نطاقه الفرعي الخاص. يقدّم تجربة
-              منفصلة بالكامل عن الموقع الشخصي، مع استمرار التطوير الهادئ لخدمة
-              المهتمين بالبحر والصيد البحري.
-            </p>
-
-            <p className="text-xs text-[#B8BDC7]">
-              {SITE_INFO.separateProject.mobileAppsNotice}
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-5">
-              <a
-                href="https://mihdaq.shulahx.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#16181D] bg-[#E5A93C] hover:bg-[#D4952A] rounded-md transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>محداق</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-
-              <a
-                href="/projects"
-                onClick={(e) => handleLink(e, '/projects')}
-                className="text-xs font-medium text-[#F3F4F6] hover:text-[#E5A93C] transition-colors whitespace-nowrap"
-              >
-                تفاصيل صفحة المشاريع
-              </a>
-            </div>
-          </div>
         </div>
       </section>
     </div>

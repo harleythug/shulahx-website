@@ -53,7 +53,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
               <Flame className="w-5 h-5 text-[#E5A93C]" />
             </span>
           )}
-          <span className="flex flex-col leading-tight">
+          <span className="flex flex-col items-center text-center leading-tight">
             <span className="text-xl font-bold tracking-tight text-[#E5A93C] group-hover:text-[#F3F4F6] transition-colors">
               {SITE_INFO.brandName}
             </span>
@@ -68,7 +68,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
           className="hidden lg:flex items-center gap-7 text-sm font-medium"
           aria-label="التنقل الرئيسي"
         >
-          {HEADER_NAV_ITEMS.map((item) => {
+          {HEADER_NAV_ITEMS.filter((item) => item.path !== '/story').map((item) => {
             const isActive = item.matchViews.includes(activeView);
             return (
               <a
@@ -117,7 +117,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
           aria-label="قائمة الجوال"
         >
           <ul className="space-y-1">
-            {HEADER_NAV_ITEMS.map((item) => {
+            {HEADER_NAV_ITEMS.filter((item) => item.path !== '/story').map((item) => {
               const isActive = item.matchViews.includes(activeView);
               return (
                 <li key={item.path}>

@@ -1,4 +1,3 @@
-import { ExternalLink } from 'lucide-react';
 import { SITE_INFO } from '../siteConfig';
 
 interface TransparencyViewProps {
@@ -123,32 +122,6 @@ export function TransparencyView({ onNavigate }: TransparencyViewProps) {
                 {SITE_INFO.phoneDisplay}
               </a>
             </div>
-          </dd>
-        </div>
-
-        <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <dt className="sm:col-span-4 text-xs font-semibold text-[#E5A93C]">
-            فصل المشاريع المستقلة
-          </dt>
-          <dd className="sm:col-span-8 text-sm text-[#F3F4F6] leading-7">
-            مشروع{' '}
-            <a
-              href={SITE_INFO.separateProject.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[#E5A93C] hover:underline"
-            >
-              <span>
-                {SITE_INFO.separateProject.name} (
-                <span className="font-mono text-xs" dir="ltr">
-                  {SITE_INFO.separateProject.domain}
-                </span>
-                )
-              </span>
-              <ExternalLink className="w-3 h-3" />
-            </a>{' '}
-            هو مشروع مستقل ومنفصل في نطاقه الفرعي، ولا يُعد جزءاً من الصفحات
-            الشخصية في {SITE_INFO.domain}.
           </dd>
         </div>
       </dl>
