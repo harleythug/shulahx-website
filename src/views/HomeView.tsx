@@ -7,6 +7,7 @@ import {
   STORY_STATIONS,
 } from '../data/content';
 import { EditorialImage } from '../components/EditorialImage';
+import { MihdaqText } from '../components/MihdaqText';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
@@ -14,6 +15,19 @@ interface HomeViewProps {
 
 export function HomeView({ onNavigate }: HomeViewProps) {
   const completedPlatformCounts = getCompletedPlatformCounts(PROJECTS);
+  const stationCount = STORY_STATIONS.length;
+  const stationCountPhrase =
+    stationCount === 9
+      ? 'تسع محطات'
+      : stationCount === 10
+        ? 'عشر محطات'
+        : `${stationCount} محطة`;
+  const stationCountDefinite =
+    stationCount === 9
+      ? 'المحطات التسع'
+      : stationCount === 10
+        ? 'المحطات العشر'
+        : `المحطات (${stationCount})`;
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -76,12 +90,13 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                 </span>
               </div>
               <p className="text-sm text-[#F3F4F6]/90 leading-8">
-                تسع محطات متسلسلة من البداية والبحث عن الطريق، مروراً بمدرسة
-                البحر والعمل الحر، وصولاً إلى بناء المشاريع الرقمية المستقلة.
+                {stationCountPhrase} متسلسلة من البداية والبحث عن الطريق، مروراً
+                بمدرسة البحر والعمل الحر، وصولاً إلى بناء المشاريع الرقمية
+                المستقلة.
               </p>
             </div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
-              <span>استعراض المحطات التسع</span>
+              <span>استعراض {stationCountDefinite}</span>
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             </div>
           </a>
@@ -116,10 +131,17 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           </a>
 
           {/* Card 3: Projects */}
-          <a
-            href="/projects"
-            onClick={(e) => handleLink(e, '/projects')}
-            className="group bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6 transition-colors"
+          <div
+            role="link"
+            tabIndex={0}
+            onClick={() => onNavigate('/projects')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onNavigate('/projects');
+              }
+            }}
+            className="group cursor-pointer bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6 transition-colors"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
@@ -175,15 +197,21 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                 </div>
               </div>
               <p className="text-sm text-[#F3F4F6]/90 leading-8">
-                التعريف بمشروع مِحداق (mihdaq.shulahx.com) كمشروع مستقل، مع نظرة
-                هادئة على المشاريع الأخرى قيد الإعداد والتطوير.
+                <MihdaqText text="التعريف بمشروع مِحداق كمشروع مستقل، مع نظرة هادئة على المشاريع الأخرى قيد الإعداد والتطوير." />
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C]">
+            <a
+              href="/projects"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleLink(e, '/projects');
+              }}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5A93C] w-fit"
+            >
               <span>استكشف المشاريع</span>
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            </div>
-          </a>
+            </a>
+          </div>
         </div>
       </section>
     </div>

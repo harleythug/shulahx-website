@@ -6,6 +6,7 @@ import {
   type ProjectItem,
   type ProjectPlatform,
 } from '../data/content';
+import { MihdaqText } from '../components/MihdaqText';
 
 interface ProjectsViewProps {
   onNavigate: (path: string) => void;
@@ -203,7 +204,10 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 text-right">
                   <h2 className="text-base font-bold text-[#F3F4F6] leading-snug">
-                    {project.name}
+                    <MihdaqText
+                      text={project.name}
+                      linkClassName="text-[#F3F4F6] hover:text-[#E5A93C] hover:underline transition-colors"
+                    />
                   </h2>
                   <p className="text-[11px] font-medium text-[#B8BDC7] mt-0.5">
                     {project.status}
@@ -214,7 +218,7 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
 
               {/* Concise 1-2 line description, no divider line, no ellipsis */}
               <p className="text-xs text-[#B8BDC7] leading-5">
-                {project.description}
+                <MihdaqText text={project.description} />
               </p>
             </div>
 
@@ -248,7 +252,7 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
 
       <div className="pt-6 border-t border-[rgba(218,165,58,0.2)] flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-[#B8BDC7]">
-          هل لديك استفسار حول مِحداق أو اقتراح متعلق بالمشاريع القادمة؟
+          <MihdaqText text="هل لديك استفسار حول مِحداق أو اقتراح متعلق بالمشاريع القادمة؟" />
         </p>
         <a
           href="/contact"

@@ -88,8 +88,8 @@ export function PrivacyView({ onNavigate }: LegalViewProps) {
           <p>
             يستخدم الموقع خدمة <strong>Google AdSense</strong> لعرض الإعلانات
             والمساهمة في تكاليف التشغيل والاستضافة. تستخدم Google بصفتها مورداً
-            خارجياً ملفات تعريف الارتباط (Cookies) لعرض الإعلانات بناءً على
-            زيارات المستخدم السابقة لهذا الموقع أو لمواقع أخرى على الإنترنت.
+            خارجياً ملفات تعريف الارتباط لعرض الإعلانات بناءً على زيارات
+            المستخدم السابقة لهذا الموقع أو لمواقع أخرى على الإنترنت.
           </p>
           <p>
             يمكنك في أي وقت إدارة تفضيلات الإعلانات أو تعطيل الإعلانات المخصّصة
@@ -101,9 +101,6 @@ export function PrivacyView({ onNavigate }: LegalViewProps) {
               className="inline-flex items-center gap-1 text-[#E5A93C] font-semibold hover:underline"
             >
               <span>إعدادات إعلانات Google</span>
-              <span className="font-mono text-xs" dir="ltr">
-                (adssettings.google.com)
-              </span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             ، كما يمكنك التحكم بملفات تعريف الارتباط أو حذفها من إعدادات متصفحك.
@@ -148,11 +145,7 @@ export function PrivacyView({ onNavigate }: LegalViewProps) {
               rel="noopener noreferrer"
               className="text-[#E5A93C] hover:underline inline-block"
             >
-              {SITE_INFO.separateProject.name} (
-              <span className="font-mono text-sm" dir="ltr">
-                {SITE_INFO.separateProject.domain}
-              </span>
-              )
+              {SITE_INFO.separateProject.name}
             </a>
             ، ولكل موقع خارجي سياسته الخاصة والمستقلة للخصوصية.
           </p>
@@ -248,11 +241,7 @@ export function TermsView({ onNavigate }: LegalViewProps) {
               rel="noopener noreferrer"
               className="text-[#E5A93C] hover:underline inline-block"
             >
-              {SITE_INFO.separateProject.name} (
-              <span className="font-mono text-sm" dir="ltr">
-                {SITE_INFO.separateProject.domain}
-              </span>
-              )
+              {SITE_INFO.separateProject.name}
             </a>{' '}
             لشروطها المستقلة.
           </p>

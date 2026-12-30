@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { getSortedLessons, LESSON_ARTICLES } from '../data/content';
+import {
+  getSortedLessons,
+  LESSON_ARTICLES,
+  STORY_STATIONS,
+} from '../data/content';
 import { getReadArticleSlugs, markArticleAsRead } from '../utils/readArticles';
+import { containsMihdaq, MihdaqText } from '../components/MihdaqText';
+import { ShareBar } from '../components/ShareBar';
 
 interface LessonsViewProps {
   onNavigate: (path: string) => void;
@@ -98,9 +104,51 @@ interface LessonDetailViewProps {
 export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
   const sortedArticles = getSortedLessons(LESSON_ARTICLES);
   const index = sortedArticles.findIndex((a) => a.slug === slug);
-  const article = index >= 0 ? sortedArticles[index] : sortedArticles[0];
-  const nextArticle =
-    sortedArticles[(index >= 0 ? index + 1 : 1) % sortedArticles.length];
+  const currentIndex = index >= 0 ? index : 0;
+  const article = sortedArticles[currentIndex];
+  const prevArticle = sortedArticles[currentIndex + 1];
+  const nextArticle = sortedArticles[currentIndex - 1];
+
+  const otherArticles = sortedArticles
+    .filter(
+      (a) =>
+        a.slug !== article.slug &&
+        a.slug !== prevArticle?.slug &&
+        a.slug !== nextArticle?.slug
+    )
+    .slice(0, 2);
+
+  const stationsNewestFirst = [...STORY_STATIONS].sort(
+    (a, b) => b.number - a.number
+  );
+  const suggestedStation =
+    stationsNewestFirst[currentIndex % stationsNewestFirst.length];
+
+  const readAlsoItems: Array<{
+    key: string;
+    label: string;
+    title: string;
+    path: string;
+  }> = [
+    ...otherArticles.map((a) => ({
+      key: `lesson-${a.slug}`,
+      label: 'الدروس والمقالات',
+      title: a.title,
+      path: `/lessons/${a.slug}`,
+    })),
+    ...(suggestedStation
+      ? [
+          {
+            key: `story-${suggestedStation.number}`,
+            label: `مسيرتي · المحطة ${suggestedStation.number}`,
+            title: suggestedStation.title,
+            path: `/story/${suggestedStation.number}`,
+          },
+        ]
+      : []),
+  ];
+
+  const sharePath = `/lessons/${article.slug}`;
 
   useEffect(() => {
     markArticleAsRead(article.slug);
@@ -135,31 +183,37 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-bold text-[#F3F4F6] leading-snug">
-          {article.title}
+          <MihdaqText text={article.title} />
         </h1>
 
         <p className="text-base sm:text-lg text-[#B8BDC7] leading-8">
-          {article.summary}
+          <MihdaqText text={article.summary} />
         </p>
       </header>
+
+      <ShareBar title={article.title} path={sharePath} />
 
       <div className="space-y-10">
         {article.sections.map((sec, idx) => (
           <section key={idx} className="space-y-4">
             {sec.heading && (
               <h2 className="text-xl sm:text-2xl font-bold text-[#E5A93C] leading-snug">
-                {sec.heading}
+                <MihdaqText text={sec.heading} />
               </h2>
             )}
             <div className="space-y-4 text-base sm:text-[17px] text-[#F3F4F6] leading-9">
               {sec.paragraphs.map((p, pIdx) => (
-                <p key={pIdx}>{p}</p>
+                <p key={pIdx}>
+                  <MihdaqText text={p} />
+                </p>
               ))}
             </div>
             {sec.points && sec.points.length > 0 && (
               <ul className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-5 sm:p-6 space-y-3 text-sm sm:text-base text-[#F3F4F6] leading-8 list-disc list-inside">
                 {sec.points.map((pt, ptIdx) => (
-                  <li key={ptIdx}>{pt}</li>
+                  <li key={ptIdx}>
+                    <MihdaqText text={pt} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -167,28 +221,117 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
         ))}
       </div>
 
-      {/* Article Navigation */}
-      <div className="pt-8 border-t border-[rgba(218,165,58,0.2)] flex flex-wrap items-center justify-between gap-4">
-        <a
-          href="/lessons"
-          onClick={(e) => handleLink(e, '/lessons')}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#B8BDC7] hover:text-[#E5A93C] transition-colors"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>العودة إلى جميع الدروس والمقالات</span>
-        </a>
+      <ShareBar title={article.title} path={sharePath} />
 
-        {nextArticle && nextArticle.slug !== article.slug && (
+      {/* Previous / Next Article Navigation */}
+      <div className="pt-8 border-t border-[rgba(218,165,58,0.2)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {prevArticle ? (
+          <a
+            href={`/lessons/${prevArticle.slug}`}
+            onClick={(e) => handleLink(e, `/lessons/${prevArticle.slug}`)}
+            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-lg p-4 flex items-center gap-3 transition-colors"
+          >
+            <ArrowRight className="w-4 h-4 text-[#E5A93C] shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs text-[#B8BDC7]">السابق</div>
+              <div className="text-sm font-semibold text-[#F3F4F6] truncate mt-0.5">
+                {prevArticle.title}
+              </div>
+            </div>
+          </a>
+        ) : (
+          <a
+            href="/lessons"
+            onClick={(e) => handleLink(e, '/lessons')}
+            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-lg p-4 flex items-center gap-3 transition-colors"
+          >
+            <ArrowRight className="w-4 h-4 text-[#E5A93C] shrink-0" />
+            <div className="text-sm font-semibold text-[#F3F4F6]">
+              العودة إلى جميع الدروس والمقالات
+            </div>
+          </a>
+        )}
+
+        {nextArticle ? (
           <a
             href={`/lessons/${nextArticle.slug}`}
             onClick={(e) => handleLink(e, `/lessons/${nextArticle.slug}`)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#E5A93C] hover:underline"
+            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-lg p-4 flex items-center justify-between gap-3 transition-colors"
           >
-            <span>المقال التالي: {nextArticle.title}</span>
-            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs text-[#B8BDC7]">التالي</div>
+              <div className="text-sm font-semibold text-[#F3F4F6] truncate mt-0.5">
+                {nextArticle.title}
+              </div>
+            </div>
+            <ArrowLeft className="w-4 h-4 text-[#E5A93C] shrink-0" />
+          </a>
+        ) : (
+          <a
+            href="/story"
+            onClick={(e) => handleLink(e, '/story')}
+            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-lg p-4 flex items-center justify-between gap-3 transition-colors"
+          >
+            <div className="min-w-0">
+              <div className="text-xs text-[#B8BDC7]">التالي</div>
+              <div className="text-sm font-semibold text-[#E5A93C] truncate mt-0.5">
+                استعراض محطات مسيرتي
+              </div>
+            </div>
+            <ArrowLeft className="w-4 h-4 text-[#E5A93C] shrink-0" />
           </a>
         )}
       </div>
+
+      {/* Read Also Section */}
+      {readAlsoItems.length > 0 && (
+        <section
+          aria-label="اقرأ أيضاً"
+          className="pt-8 border-t border-[rgba(218,165,58,0.2)] space-y-4"
+        >
+          <h2 className="text-lg font-bold text-[#E5A93C]">اقرأ أيضاً</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 auto-rows-fr">
+            {readAlsoItems.map((item) =>
+              containsMihdaq(item.title) ? (
+                <div
+                  key={item.key}
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => onNavigate(item.path)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onNavigate(item.path);
+                    }
+                  }}
+                  className="group cursor-pointer h-full bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-4 flex flex-col justify-between gap-2.5 transition-colors"
+                >
+                  <span className="text-xs font-semibold text-[#E5A93C]">
+                    {item.label}
+                  </span>
+                  <span className="text-sm font-semibold text-[#F3F4F6] group-hover:text-[#E5A93C] leading-6 transition-colors">
+                    <MihdaqText text={item.title} />
+                  </span>
+                </div>
+              ) : (
+                <a
+                  key={item.key}
+                  href={item.path}
+                  onClick={(e) => handleLink(e, item.path)}
+                  className="group h-full bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-4 flex flex-col justify-between gap-2.5 transition-colors"
+                >
+                  <span className="text-xs font-semibold text-[#E5A93C]">
+                    {item.label}
+                  </span>
+                  <span className="text-sm font-semibold text-[#F3F4F6] group-hover:text-[#E5A93C] leading-6 transition-colors">
+                    {item.title}
+                  </span>
+                </a>
+              )
+            )}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

@@ -16,41 +16,127 @@ import { PrivacyView, TermsView } from './views/LegalViews';
 import { TransparencyView } from './views/TransparencyView';
 import { ContactView } from './views/ContactView';
 
-function resolveDocumentTitle(route: ParsedRoute): string {
+interface RouteMeta {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogType: 'website' | 'article';
+}
+
+const DEFAULT_DESCRIPTION =
+  'شعلة المجهول — موقع شخصي عربي مستقل للتوثيق ومشاركة الدروس العملية والمبادرات الرقمية من الدمام، المملكة العربية السعودية، يعمل بوثيقة عمل حر وبشفافية كاملة.';
+const DEFAULT_OG_IMAGE = 'https://shulahx.com/hero-lantern.jpg';
+
+function resolveRouteMeta(route: ParsedRoute): RouteMeta {
   switch (route.view) {
     case 'home':
-      return SITE_INFO.brandName;
+      return {
+        title: `${SITE_INFO.brandName} — ${SITE_INFO.motto}`,
+        description: DEFAULT_DESCRIPTION,
+        canonicalPath: '/',
+        ogType: 'website',
+      };
     case 'story':
-      return `مسيرتي — ${SITE_INFO.brandName}`;
+      return {
+        title: `مسيرتي — ${SITE_INFO.brandName}`,
+        description: `محطات الرحلة الشخصية في «${SITE_INFO.brandName}» (1 إلى ${STORY_STATIONS.length}): تجربة التعلّم، العمل الحر، وبناء المشاريع الرقمية المستقلة.`,
+        canonicalPath: '/story',
+        ogType: 'website',
+      };
     case 'story-detail': {
-      const station = STORY_STATIONS.find(
-        (s) => s.number === route.stationNumber
-      );
-      return station
-        ? `المحطة ${station.number}: ${station.title} — ${SITE_INFO.brandName}`
-        : `مسيرتي — ${SITE_INFO.brandName}`;
+      const station =
+        STORY_STATIONS.find((s) => s.number === route.stationNumber) ??
+        STORY_STATIONS[0];
+      const stationDescription =
+        station.summary.trim() ||
+        station.takeaway.trim() ||
+        station.paragraphs[0]?.slice(0, 155) ||
+        DEFAULT_DESCRIPTION;
+      return {
+        title: `المحطة ${station.number}: ${station.title} — ${SITE_INFO.brandName}`,
+        description: stationDescription,
+        canonicalPath: `/story/${station.number}`,
+        ogType: 'article',
+      };
     }
     case 'lessons':
-      return `الدروس والمقالات — ${SITE_INFO.brandName}`;
+      return {
+        title: `الدروس والمقالات — ${SITE_INFO.brandName}`,
+        description:
+          'مقالات عملية ودروس مستخلصة من التجربة في بناء المشاريع الرقمية، التخطيط، والبحر والسلامة.',
+        canonicalPath: '/lessons',
+        ogType: 'website',
+      };
     case 'lesson-detail': {
-      const article = LESSON_ARTICLES.find((a) => a.slug === route.lessonSlug);
-      return article
-        ? `${article.title} — ${SITE_INFO.brandName}`
-        : `الدروس والمقالات — ${SITE_INFO.brandName}`;
+      const article =
+        LESSON_ARTICLES.find((a) => a.slug === route.lessonSlug) ??
+        LESSON_ARTICLES[0];
+      return {
+        title: `${article.title} — ${SITE_INFO.brandName}`,
+        description: article.summary.trim() || DEFAULT_DESCRIPTION,
+        canonicalPath: `/lessons/${article.slug}`,
+        ogType: 'article',
+      };
     }
     case 'projects':
-      return `المشاريع — ${SITE_INFO.brandName}`;
+      return {
+        title: `المشاريع — ${SITE_INFO.brandName}`,
+        description:
+          'المشاريع المستقلة والمبادرات الرقمية المرتبطة برحلة «شعلة المجهول» وتطوراتها على الويب وتطبيقات الجوال.',
+        canonicalPath: '/projects',
+        ogType: 'website',
+      };
     case 'about':
-      return `من نحن — ${SITE_INFO.brandName}`;
+      return {
+        title: `من نحن — ${SITE_INFO.brandName}`,
+        description:
+          'تعرف على هوية موقع «شعلة المجهول» ورسالته ووضعه النظامي ضمن العمل الحر المستقل في المملكة العربية السعودية.',
+        canonicalPath: '/about',
+        ogType: 'website',
+      };
     case 'privacy':
-      return `سياسة الخصوصية — ${SITE_INFO.brandName}`;
+      return {
+        title: `سياسة الخصوصية — ${SITE_INFO.brandName}`,
+        description:
+          'سياسة الخصوصية لموقع «شعلة المجهول» وتوضيح التعامل مع التصفح، المراسلات، ملفات تعريف الارتباط، والإعلانات.',
+        canonicalPath: '/privacy',
+        ogType: 'website',
+      };
     case 'terms':
-      return `الشروط والأحكام — ${SITE_INFO.brandName}`;
+      return {
+        title: `الشروط والأحكام — ${SITE_INFO.brandName}`,
+        description:
+          'الشروط والأحكام والضوابط العامة لاستخدام موقع «شعلة المجهول».',
+        canonicalPath: '/terms',
+        ogType: 'website',
+      };
     case 'transparency':
-      return `الشفافية وبيان الهوية — ${SITE_INFO.brandName}`;
+      return {
+        title: `الشفافية وبيان الهوية — ${SITE_INFO.brandName}`,
+        description:
+          'إفصاح صريح ومباشر حول هوية موقع «شعلة المجهول»، صفته النظامية، قنوات التواصل الرسمية، وإفصاح الإعلانات.',
+        canonicalPath: '/transparency',
+        ogType: 'website',
+      };
     case 'contact':
-      return `اتصل بنا — ${SITE_INFO.brandName}`;
+      return {
+        title: `اتصل بنا — ${SITE_INFO.brandName}`,
+        description:
+          'تواصل مباشرة مع «شعلة المجهول» للاستفسارات أو طلبات تصميم وتطوير المواقع والتطبيقات.',
+        canonicalPath: '/contact',
+        ogType: 'website',
+      };
   }
+}
+
+function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
+  let meta = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute(attr, key);
+    document.head.appendChild(meta);
+  }
+  meta.content = content;
 }
 
 export default function App() {
@@ -73,13 +159,14 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = 'ar';
     document.documentElement.dir = 'rtl';
-    document.title = resolveDocumentTitle(route);
 
-    const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    const meta = resolveRouteMeta(route);
+    document.title = meta.title;
+
     const canonicalHref =
-      route.view === 'home' || normalizedPath === '/'
+      meta.canonicalPath === '/'
         ? 'https://shulahx.com/'
-        : `https://shulahx.com${normalizedPath}`;
+        : `https://shulahx.com${meta.canonicalPath}`;
 
     let canonicalLink = document.querySelector<HTMLLinkElement>(
       'link[rel="canonical"]'
@@ -90,6 +177,16 @@ export default function App() {
       document.head.appendChild(canonicalLink);
     }
     canonicalLink.href = canonicalHref;
+
+    setMetaTag('name', 'description', meta.description);
+    setMetaTag('property', 'og:title', meta.title);
+    setMetaTag('property', 'og:description', meta.description);
+    setMetaTag('property', 'og:type', meta.ogType);
+    setMetaTag('property', 'og:url', canonicalHref);
+    setMetaTag('property', 'og:image', DEFAULT_OG_IMAGE);
+    setMetaTag('name', 'twitter:title', meta.title);
+    setMetaTag('name', 'twitter:description', meta.description);
+    setMetaTag('name', 'twitter:image', DEFAULT_OG_IMAGE);
   }, [route]);
 
   const handleNavigate = (path: string) => {

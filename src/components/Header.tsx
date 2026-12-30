@@ -65,10 +65,10 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
 
         {/* Zone 2: 5 concise single-line nav links */}
         <nav
-          className="hidden lg:flex items-center gap-7 text-sm font-medium"
+          className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-medium"
           aria-label="التنقل الرئيسي"
         >
-          {HEADER_NAV_ITEMS.filter((item) => item.path !== '/story').map((item) => {
+          {HEADER_NAV_ITEMS.map((item) => {
             const isActive = item.matchViews.includes(activeView);
             return (
               <a
@@ -117,7 +117,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
           aria-label="قائمة الجوال"
         >
           <ul className="space-y-1">
-            {HEADER_NAV_ITEMS.filter((item) => item.path !== '/story').map((item) => {
+            {HEADER_NAV_ITEMS.map((item) => {
               const isActive = item.matchViews.includes(activeView);
               return (
                 <li key={item.path}>
@@ -125,7 +125,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
                     href={item.path}
                     onClick={(e) => handleLinkClick(e, item.path)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`block px-3 py-2.5 text-sm font-medium rounded-md transition-colors ${
+                    className={`block px-3 py-2.5 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
                       isActive
                         ? 'bg-[#22262F] text-[#E5A93C]'
                         : 'text-[#F3F4F6] hover:bg-[#22262F] hover:text-[#E5A93C]'
