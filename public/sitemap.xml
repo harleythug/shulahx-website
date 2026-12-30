@@ -122,6 +122,12 @@
 
   <!-- مقالات الدروس والمقالات -->
   <url>
+    <loc>https://shulahx.com/lessons/sharing-the-burden-bob-chapman</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://shulahx.com/lessons/curiosity-builds-future-bill-gates</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
