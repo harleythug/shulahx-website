@@ -223,6 +223,7 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
                 section="projects"
                 title={project.name}
                 excerpt={project.description}
+                bodyText={project.description}
                 path={`/projects#${project.id}`}
                 category={project.status}
                 fileSlug={`project-${project.id}`}

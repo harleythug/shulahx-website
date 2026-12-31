@@ -6,6 +6,7 @@ export interface ShareItemPayload {
   section: ShareSection;
   title: string;
   excerpt: string;
+  bodyText?: string;
   url: string;
   category?: string;
   tags?: string[];

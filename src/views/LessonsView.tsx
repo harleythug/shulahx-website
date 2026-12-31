@@ -235,6 +235,14 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
         section="lessons"
         title={article.title}
         excerpt={article.summary}
+        bodyText={article.sections
+          .flatMap((sec) => [
+            sec.heading,
+            ...sec.paragraphs,
+            ...(sec.points ?? []),
+          ])
+          .filter(Boolean)
+          .join('\n')}
         path={sharePath}
         category={article.category}
         imageUrl={articleCardImage}

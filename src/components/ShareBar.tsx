@@ -31,6 +31,7 @@ export interface ShareBarProps {
   section: ShareSection;
   title: string;
   excerpt: string;
+  bodyText?: string;
   path: string;
   category?: string;
   tags?: string[];
@@ -43,6 +44,7 @@ export function ShareBar({
   section,
   title,
   excerpt,
+  bodyText,
   path,
   category,
   tags,
@@ -63,6 +65,7 @@ export function ShareBar({
     section,
     title,
     excerpt,
+    bodyText,
     url: canonicalUrl,
     category,
     tags,

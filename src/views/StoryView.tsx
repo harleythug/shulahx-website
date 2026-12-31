@@ -182,6 +182,7 @@ export function StoryStationDetailView({
         section="story"
         title={shareTitle}
         excerpt={station.summary.trim() || station.takeaway}
+        bodyText={[...station.paragraphs, station.takeaway].join('\n')}
         path={sharePath}
         category={station.phase}
         fileSlug={`story-${station.number}`}

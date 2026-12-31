@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { SITE_INFO } from '../siteConfig';
 import { type ShareItemPayload } from './shareText';
+import cardArtFairness from '../assets/images/card_art_fairness_1798733716579.jpg';
 import cardArtJourney from '../assets/images/card_art_journey_1798731445800.jpg';
 import cardArtLeadership from '../assets/images/card_art_leadership_1798731443046.jpg';
 import cardArtLearning from '../assets/images/card_art_learning_1798731439854.jpg';
@@ -15,6 +16,7 @@ export type ShareCardVariant =
   | 'x';
 type ShareCardFormat = 'square' | 'landscape';
 export type ShareCardTopic =
+  | 'fairness'
   | 'leadership'
   | 'learning'
   | 'tech'
@@ -31,6 +33,7 @@ const FONT_FAMILY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
  * Strictly zero faces, zero living-being details, and zero Sharia-conflicting elements.
  */
 export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
+  fairness: cardArtFairness,
   leadership: cardArtLeadership,
   learning: cardArtLearning,
   tech: cardArtTech,
@@ -38,92 +41,224 @@ export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
   journey: cardArtJourney,
 };
 
-const TOPIC_MATCH_RULES: Array<{ topic: ShareCardTopic; keywords: string[] }> = [
+interface WeightedTopicRule {
+  topic: ShareCardTopic;
+  /** High-precision domain phrases & stems scored across body, title/summary, and tags */
+  keywords: string[];
+}
+
+const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
   {
-    topic: 'sea',
+    topic: 'fairness',
     keywords: [
-      'بحر',
-      'صيد',
-      'مِحداق',
-      'محداق',
-      'الساحل',
-      'الخليج',
-      'قارب',
-      'الإبحار',
-      'sea-fishing',
-      'mihdaq',
-    ],
-  },
-  {
-    topic: 'leadership',
-    keywords: [
-      'قياد',
-      'أزم',
-      'تشابمان',
+      'يتقاسم',
+      'تقاسم',
       'العبء',
-      'فريق',
+      'العدل',
+      'العدالة',
+      'التكافل',
+      'تضامن',
+      'كرامة',
+      'تسريح',
+      'بدون راتب',
+      'إجازة',
+      'أسرهم',
+      'العائلة',
+      'الموظفون',
+      'الموظفين',
+      'زملائهم',
+      'نعاني جميعاً',
+      'حماية الإنسان',
       'الولاء',
-      'التعثّر',
-      'بوصلة',
+      'تشابمان',
+      'باري-ويميلر',
+      'تكاتف',
+      'إنصاف',
+      'المساواة',
+      'الرحمة',
+      'الرفق',
+      'التعاون',
+      'إطعام',
+      'صدقة',
       'chapman',
     ],
   },
   {
-    topic: 'learning',
+    topic: 'sea',
     keywords: [
-      'فضول',
-      'غيتس',
-      'تعلم',
-      'المعرفي',
-      'قراءة',
-      'تأمل',
-      'تنظيم',
-      'bill-gates',
-      'curiosity',
+      'البحر',
+      'البحري',
+      'البحرية',
+      'الصيد',
+      'الصياد',
+      'مِحداق',
+      'محداق',
+      'الإبحار',
+      'قارب',
+      'الأمواج',
+      'المد والجزر',
+      'الساحل',
+      'الخليج',
+      'سترات النجاة',
+      'الملاحة',
+      'sea-fishing',
     ],
   },
   {
     topic: 'tech',
     keywords: [
       'تطبيق',
+      'التطبيق',
+      'تطبيقات',
       'برمج',
-      'مشروع',
-      'نموذج',
-      'بوابة',
+      'البرمجة',
+      'نموذج أولي',
+      'بوابة الدفع',
+      'طويق باي',
       'متاجر',
-      'مشاريع',
-      'نماء',
-      'عمل حر',
-      'مستقل',
+      'أندرويد',
+      'أبل',
+      'المستخدمين',
+      'شاشات',
+      'منصة رقمية',
+      'مشاريع رقمية',
+      'وثيقة عمل حر',
       'first-app',
+    ],
+  },
+  {
+    topic: 'learning',
+    keywords: [
+      'الفضول',
+      'المعرفي',
+      'التعلم',
+      'القراءة',
+      'اكتشاف',
+      'الاكتشاف',
+      'المعرفة',
+      'بيل غيتس',
+      'مايكروسوفت',
+      'حاسوب',
+      'دراسة',
+      'التعليم',
+      'مدرسة',
+      'جامعة',
+      'bill-gates',
+      'curiosity',
+    ],
+  },
+  {
+    topic: 'leadership',
+    keywords: [
+      'قيادة',
+      'قيادية',
+      'القائد',
+      'قادة',
+      'قرارات',
+      'بوصلة',
+      'إدارة',
+      'توجيه',
+      'رؤية',
+      'استراتيجية',
+      'التخطيط',
+      'الأولويات',
+      'انضباط',
+      'إعادة بناء',
+    ],
+  },
+  {
+    topic: 'journey',
+    keywords: [
+      'المثابرة',
+      'مسيرتي',
+      'محطة',
+      'رحلة',
+      'الشعلة',
+      'شعلتك',
+      'الصبر',
+      'التأمل',
+      'الهدوء',
+      'الاستمرار',
+      'خطوة واقعية',
     ],
   },
 ];
 
+function countKeywordMatches(text: string, keyword: string): number {
+  if (!text || !keyword) return 0;
+  let count = 0;
+  let pos = 0;
+  while (true) {
+    const idx = text.indexOf(keyword, pos);
+    if (idx === -1) break;
+    count++;
+    pos = idx + keyword.length;
+    if (count >= 4) break; // Cap repetition weight per single keyword
+  }
+  return count;
+}
+
+/**
+ * Full-content local topic scorer (zero API keys, zero tokens).
+ * Evaluates full article body text with highest priority, followed by title + summary,
+ * and uses category/tags only as a lightweight fallback tie-breaker.
+ */
 export function resolveShareCardTopic(
   payload: ShareItemPayload
 ): ShareCardTopic {
-  const haystack = [
-    payload.fileSlug ?? '',
+  const bodyNorm = (payload.bodyText ?? '').toLowerCase();
+  const leadNorm = `${payload.title} ${payload.excerpt}`.toLowerCase();
+  const metaNorm = [
     payload.category ?? '',
     ...(payload.tags ?? []),
-    payload.title,
-    payload.excerpt,
+    payload.fileSlug ?? '',
   ]
     .join(' ')
     .toLowerCase();
 
-  for (const rule of TOPIC_MATCH_RULES) {
-    if (rule.keywords.some((kw) => haystack.includes(kw.toLowerCase()))) {
-      return rule.topic;
+  const scores: Record<ShareCardTopic, number> = {
+    fairness: 0,
+    leadership: 0,
+    learning: 0,
+    tech: 0,
+    sea: 0,
+    journey: 0,
+  };
+
+  for (const rule of TOPIC_SIGNAL_RULES) {
+    let score = 0;
+    for (const rawKw of rule.keywords) {
+      const kw = rawKw.toLowerCase();
+      // Full body text carries highest authority (3 pts first hit + 1.5 pts additional hits)
+      const bodyHits = countKeywordMatches(bodyNorm, kw);
+      if (bodyHits > 0) {
+        score += 3 + (bodyHits - 1) * 1.5;
+      }
+      // Title + summary carry secondary editorial signal (2 pts)
+      if (leadNorm.includes(kw)) {
+        score += 2;
+      }
+      // Category / tags act only as light fallback (0.75 pts) so broad tags never override full text
+      if (metaNorm.includes(kw)) {
+        score += 0.75;
+      }
+    }
+    scores[rule.topic] = score;
+  }
+
+  let bestTopic: ShareCardTopic =
+    payload.section === 'projects' ? 'tech' : 'journey';
+  let bestScore = 0;
+
+  for (const rule of TOPIC_SIGNAL_RULES) {
+    const candidateScore = scores[rule.topic];
+    if (candidateScore > bestScore) {
+      bestScore = candidateScore;
+      bestTopic = rule.topic;
     }
   }
 
-  if (payload.section === 'projects') {
-    return 'tech';
-  }
-
-  return 'journey';
+  return bestTopic;
 }
 
 export function resolveShareCardArtwork(payload: ShareItemPayload): string {
@@ -361,7 +496,74 @@ function drawCanvasTopicLineArtFallback(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  if (topic === 'leadership') {
+  if (topic === 'fairness') {
+    // Shared burden & fairness: interlocking symmetrical arches, three equal supporting pillars, and balanced scales
+    ctx.lineWidth = 2.6;
+
+    // Shared horizontal keystone beam across all pillars
+    ctx.strokeRect(-116, -138, 232, 16);
+    ctx.beginPath();
+    ctx.moveTo(-124, -146);
+    ctx.lineTo(124, -146);
+    ctx.stroke();
+
+    // Three equal supporting pillars (left, center, right)
+    for (const px of [-104, -12, 80]) {
+      ctx.strokeRect(px, -36, 24, 164);
+      ctx.strokeRect(px - 6, -46, 36, 10);
+      ctx.strokeRect(px - 6, 128, 36, 12);
+    }
+
+    // Two interlocking pointed arches sharing the center pillar
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-92, -46);
+    ctx.quadraticCurveTo(-92, -118, -46, -122);
+    ctx.quadraticCurveTo(0, -118, 0, -46);
+    ctx.moveTo(0, -46);
+    ctx.quadraticCurveTo(0, -118, 46, -122);
+    ctx.quadraticCurveTo(92, -118, 92, -46);
+    ctx.stroke();
+
+    // Balanced classical scales suspended evenly from the central axis
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -68);
+    ctx.lineTo(0, -46);
+    ctx.moveTo(-58, -52);
+    ctx.quadraticCurveTo(-28, -62, 0, -56);
+    ctx.quadraticCurveTo(28, -62, 58, -52);
+    ctx.stroke();
+
+    for (const panX of [-58, 58]) {
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(panX, -52);
+      ctx.lineTo(panX - 24, 24);
+      ctx.moveTo(panX, -52);
+      ctx.lineTo(panX + 24, 24);
+      ctx.stroke();
+
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(panX - 28, 24);
+      ctx.lineTo(panX + 28, 24);
+      ctx.arc(panX, 24, 28, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // Symmetrical geometric harmony medallions at the base
+    ctx.lineWidth = 2;
+    for (const mx of [-52, 52]) {
+      ctx.beginPath();
+      ctx.arc(mx, 96, 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(mx, 96, 12, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (topic === 'leadership') {
     // Architectural lighthouse beacon + stone arch bridge
     const beam = ctx.createLinearGradient(14, -108, 175, -135);
     beam.addColorStop(0, 'rgba(229, 169, 60, 0.42)');
