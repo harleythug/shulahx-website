@@ -135,47 +135,47 @@ export function ShareBar({
     }
   };
 
+  const FACEBOOK_HOME_URL = 'https://www.facebook.com/';
+  const INSTAGRAM_HOME_URL = 'https://www.instagram.com/';
+
   const handleFacebookShareClick = () => {
+    if (busyCard !== null) return;
     const caption = buildFacebookShareCaption(payload);
     const copyPromise = copyTextToClipboard(caption);
 
-    const downloadPromise =
-      busyCard !== null
-        ? Promise.resolve(false)
-        : (() => {
-            setBusyCard('facebook');
-            return downloadFacebookCard({
-              ...payload,
-              imageUrl: undefined,
-            }).finally(() => {
-              setBusyCard(null);
-            });
-          })();
+    setBusyCard('facebook');
+    const downloadPromise = downloadFacebookCard({
+      ...payload,
+      imageUrl: undefined,
+    }).finally(() => {
+      setBusyCard(null);
+    });
 
     void Promise.all([copyPromise, downloadPromise]).then(
       ([copied, downloaded]) => {
+        openExternalUrlFallback(FACEBOOK_HOME_URL);
         if (copied && downloaded) {
           setFallbackCopyText(null);
           showTemporaryStatus(
-            'تم نسخ النص وتنزيل البطاقة (1200×630) — افتح فيسبوك وأرفقها يدوياً',
+            'تم نسخ النص وتنزيل البطاقة (1200×630) وفتح فيسبوك — أرفق الصورة يدوياً',
             { tone: 'success', durationMs: 6000 }
           );
         } else if (!copied && downloaded) {
           setFallbackCopyText(caption);
           showTemporaryStatus(
-            'تم تنزيل البطاقة (1200×630) وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفقها يدوياً داخل فيسبوك',
+            'تم تنزيل البطاقة (1200×630) وفتح فيسبوك، وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفقها يدوياً',
             { tone: 'warning', durationMs: 7500 }
           );
         } else if (copied && !downloaded) {
           setFallbackCopyText(null);
           showTemporaryStatus(
-            'تم نسخ النص والهاشتاقات — تعذّر تنزيل البطاقة (1200×630) تلقائياً، أعد المحاولة',
+            'تم نسخ النص وفتح فيسبوك — تعذّر تنزيل البطاقة (1200×630) تلقائياً، أعد المحاولة',
             { tone: 'warning', durationMs: 6000 }
           );
         } else {
           setFallbackCopyText(caption);
           showTemporaryStatus(
-            'تعذّر النسخ التلقائي وتنزيل البطاقة — انسخ النص أدناه يدوياً',
+            'تم فتح فيسبوك وتعذّر النسخ التلقائي وتنزيل البطاقة — انسخ النص أدناه يدوياً',
             { tone: 'warning', durationMs: 7000 }
           );
         }
@@ -184,46 +184,43 @@ export function ShareBar({
   };
 
   const handleInstagramShareClick = () => {
+    if (busyCard !== null) return;
     const caption = buildInstagramCaption(payload);
     const copyPromise = copyTextToClipboard(caption);
 
-    const downloadPromise =
-      busyCard !== null
-        ? Promise.resolve(false)
-        : (() => {
-            setBusyCard('instagram');
-            return downloadInstagramCard({
-              ...payload,
-              imageUrl: undefined,
-            }).finally(() => {
-              setBusyCard(null);
-            });
-          })();
+    setBusyCard('instagram');
+    const downloadPromise = downloadInstagramCard({
+      ...payload,
+      imageUrl: undefined,
+    }).finally(() => {
+      setBusyCard(null);
+    });
 
     void Promise.all([copyPromise, downloadPromise]).then(
       ([copied, downloaded]) => {
+        openExternalUrlFallback(INSTAGRAM_HOME_URL);
         if (copied && downloaded) {
           setFallbackCopyText(null);
           showTemporaryStatus(
-            'تم نسخ النص وتحميل الصورة (1080×1080) — افتح إنستغرام وأرفقها يدوياً',
+            'تم نسخ النص وتحميل الصورة (1080×1080) وفتح إنستغرام — أرفقها يدوياً',
             { tone: 'success', durationMs: 6000 }
           );
         } else if (!copied && downloaded) {
           setFallbackCopyText(caption);
           showTemporaryStatus(
-            'تم تحميل الصورة (1080×1080) وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفقها يدوياً داخل إنستغرام',
+            'تم تحميل الصورة (1080×1080) وفتح إنستغرام، وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفقها يدوياً',
             { tone: 'warning', durationMs: 7500 }
           );
         } else if (copied && !downloaded) {
           setFallbackCopyText(null);
           showTemporaryStatus(
-            'تم نسخ النص والهاشتاقات — تعذّر تحميل الصورة (1080×1080) تلقائياً، أعد المحاولة',
+            'تم نسخ النص وفتح إنستغرام — تعذّر تحميل الصورة (1080×1080) تلقائياً، أعد المحاولة',
             { tone: 'warning', durationMs: 6000 }
           );
         } else {
           setFallbackCopyText(caption);
           showTemporaryStatus(
-            'تعذّر النسخ التلقائي وتحميل الصورة — انسخ النص أدناه يدوياً',
+            'تم فتح إنستغرام وتعذّر النسخ التلقائي وتحميل الصورة — انسخ النص أدناه يدوياً',
             { tone: 'warning', durationMs: 7000 }
           );
         }
