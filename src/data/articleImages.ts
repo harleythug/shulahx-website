@@ -2,7 +2,7 @@ export interface ArticleInlineImage {
   src: string;
   alt: string;
   /** Preferred container aspect ratio for clean editorial framing */
-  aspectClass?: 'aspect-[4/3]' | 'aspect-[16/9]';
+  aspectClass?: 'aspect-[4/3]' | 'aspect-[16/9]' | 'aspect-square';
   /** For multi-section articles: float cleanly at the start of this 0-based section index */
   inSectionIndex?: number;
   /** For single-section articles: float cleanly right before this 0-based paragraph index */
@@ -12,6 +12,14 @@ export interface ArticleInlineImage {
 export const MAX_INLINE_ARTICLE_IMAGES = 3;
 
 export const ARTICLE_INLINE_IMAGES: Record<string, ArticleInlineImage[]> = {
+  'suspended-giving-kindness': [
+    {
+      src: '/assets/aistudio/image_8e201a10.png',
+      alt: 'رسم ذهبي رمزي للقهوة المعلّقة وطبق الخير وتبادل فواتير العطاء بصمت وكرامة',
+      aspectClass: 'aspect-square',
+      inSectionIndex: 0,
+    },
+  ],
   'sharing-the-burden-bob-chapman': [
     {
       src: '/src/assets/images/chapman_human_leadership_1798728874551.jpg',

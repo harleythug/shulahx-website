@@ -455,10 +455,14 @@ export async function generateShareCardCanvas(
     ? 'journey'
     : selection.primary;
 
-  const customArtwork = getCustomConceptArtwork(primaryConcept);
+  const customArtwork = getCustomConceptArtwork(
+    primaryConcept,
+    payload.fileSlug
+  );
   const customImage = customArtwork
     ? await loadArtworkImage(customArtwork.src)
     : null;
+  const renderedCustomArtwork = Boolean(customArtwork && customImage);
 
   if (customArtwork && customImage) {
     drawCustomConceptArtwork(
@@ -481,7 +485,7 @@ export async function generateShareCardCanvas(
   ctx.fillRect(fadeStartX, 0, g.imageWidth - fadeStartX, g.height);
 
   // Optional secondary-concept accent (subdued emblem) when two concepts are close.
-  if (!selection.neutral && selection.secondary) {
+  if (!renderedCustomArtwork && !selection.neutral && selection.secondary) {
     drawConceptAccent(
       ctx,
       selection.secondary,
