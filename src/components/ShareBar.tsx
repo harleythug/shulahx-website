@@ -14,7 +14,6 @@ import {
 } from '../utils/instagramCard';
 import {
   buildFacebookShareCaption,
-  buildFacebookSharerUrl,
   buildInstagramCaption,
   buildLinkedInShareCaption,
   buildLinkedInSharerUrl,
@@ -78,7 +77,6 @@ export function ShareBar({
   };
 
   const xIntentUrl = buildXIntentUrl(payload);
-  const facebookSharerUrl = buildFacebookSharerUrl(payload);
   const linkedInSharerUrl = buildLinkedInSharerUrl(payload);
   const whatsAppUrl = buildWhatsAppUrl(payload);
 
@@ -139,7 +137,6 @@ export function ShareBar({
 
   const handleFacebookShareClick = () => {
     const caption = buildFacebookShareCaption(payload);
-    // Start clipboard copy synchronously during the click gesture before the new tab takes focus
     const copyPromise = copyTextToClipboard(caption);
 
     const downloadPromise =
@@ -147,7 +144,10 @@ export function ShareBar({
         ? Promise.resolve(false)
         : (() => {
             setBusyCard('facebook');
-            return downloadFacebookCard(payload).finally(() => {
+            return downloadFacebookCard({
+              ...payload,
+              imageUrl: undefined,
+            }).finally(() => {
               setBusyCard(null);
             });
           })();
@@ -157,13 +157,13 @@ export function ShareBar({
         if (copied && downloaded) {
           setFallbackCopyText(null);
           showTemporaryStatus(
-            'تم تنزيل البطاقة (1200×630) ونسخ النص — أرفق الصورة يدوياً داخل فيسبوك',
+            'تم نسخ النص وتنزيل البطاقة (1200×630) — افتح فيسبوك وأرفقها يدوياً',
             { tone: 'success', durationMs: 6000 }
           );
         } else if (!copied && downloaded) {
           setFallbackCopyText(caption);
           showTemporaryStatus(
-            'تم تنزيل البطاقة (1200×630) وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفق الصورة يدوياً داخل فيسبوك',
+            'تم تنزيل البطاقة (1200×630) وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفقها يدوياً داخل فيسبوك',
             { tone: 'warning', durationMs: 7500 }
           );
         } else if (copied && !downloaded) {
@@ -192,7 +192,10 @@ export function ShareBar({
         ? Promise.resolve(false)
         : (() => {
             setBusyCard('instagram');
-            return downloadInstagramCard(payload).finally(() => {
+            return downloadInstagramCard({
+              ...payload,
+              imageUrl: undefined,
+            }).finally(() => {
               setBusyCard(null);
             });
           })();
@@ -411,13 +414,12 @@ export function ShareBar({
           <span className="truncate">مشاركة على X</span>
         </a>
 
-        <a
-          href={facebookSharerUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
           onClick={handleFacebookShareClick}
-          className={`${baseButtonClass} ${busyCard === 'facebook' ? 'opacity-70' : ''}`}
-          title="مشاركة على فيسبوك وتنزيل البطاقة (1200×630)"
+          disabled={busyCard !== null}
+          className={`${baseButtonClass} disabled:opacity-60`}
+          title="مشاركة على فيسبوك — نسخ النص وتنزيل البطاقة (1200×630)"
         >
           <svg
             viewBox="0 0 24 24"
@@ -430,7 +432,7 @@ export function ShareBar({
           <span className="truncate">
             {busyCard === 'facebook' ? 'جاري التجهيز...' : 'مشاركة على فيسبوك'}
           </span>
-        </a>
+        </button>
 
         <button
           type="button"
