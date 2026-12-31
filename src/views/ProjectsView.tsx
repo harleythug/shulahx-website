@@ -7,6 +7,7 @@ import {
   type ProjectPlatform,
 } from '../data/content';
 import { MihdaqText } from '../components/MihdaqText';
+import { ShareBar } from '../components/ShareBar';
 
 interface ProjectsViewProps {
   onNavigate: (path: string) => void;
@@ -197,7 +198,8 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
         {sortedProjects.map((project) => (
           <article
             key={project.id}
-            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-5 flex flex-col justify-between gap-4 h-full transition-colors"
+            id={project.id}
+            className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] rounded-xl p-5 flex flex-col justify-between gap-4 h-full transition-colors scroll-mt-24"
           >
             <div className="space-y-3">
               {/* TOP ROW (RTL): Title & Status on FAR RIGHT, Circular Logo on FAR LEFT */}
@@ -215,6 +217,16 @@ export function ProjectsView({ onNavigate }: ProjectsViewProps) {
                 </div>
                 <ProjectLogo project={project} />
               </div>
+
+              <ShareBar
+                compact
+                section="projects"
+                title={project.name}
+                excerpt={project.description}
+                path={`/projects#${project.id}`}
+                category={project.status}
+                fileSlug={`project-${project.id}`}
+              />
 
               {/* Concise 1-2 line description, no divider line, no ellipsis */}
               <p className="text-xs text-[#B8BDC7] leading-5">

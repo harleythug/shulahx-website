@@ -3,12 +3,32 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {generateRssXml} from './src/utils/rssGenerator';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'generate-shulahx-rss',
+        buildStart(): void {
+          const publicRssPath = path.resolve(__dirname, 'public/rss.xml');
+          fs.mkdirSync(path.dirname(publicRssPath), {recursive: true});
+          fs.writeFileSync(publicRssPath, generateRssXml(), 'utf-8');
+        },
+        configureServer(server): void {
+          server.middlewares.use((req, res, next) => {
+            if (req.url === '/rss.xml' || req.url?.startsWith('/rss.xml?')) {
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+              res.end(generateRssXml());
+              return;
+            }
+            next();
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

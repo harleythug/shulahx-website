@@ -178,7 +178,14 @@ export function StoryStationDetailView({
         )}
       </header>
 
-      <ShareBar title={shareTitle} path={sharePath} />
+      <ShareBar
+        section="story"
+        title={shareTitle}
+        excerpt={station.summary.trim() || station.takeaway}
+        path={sharePath}
+        category={station.phase}
+        fileSlug={`story-${station.number}`}
+      />
 
       <div className="space-y-6 text-base sm:text-[17px] text-[#F3F4F6] leading-9">
         {station.paragraphs.map((para, idx) => (
@@ -197,8 +204,6 @@ export function StoryStationDetailView({
           <MihdaqText text={station.takeaway} />
         </p>
       </div>
-
-      <ShareBar title={shareTitle} path={sharePath} />
 
       {/* Previous / Next Station Navigation */}
       <div className="pt-8 border-t border-[rgba(218,165,58,0.2)] grid grid-cols-1 sm:grid-cols-2 gap-4">

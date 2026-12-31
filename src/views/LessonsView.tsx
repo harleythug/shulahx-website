@@ -191,7 +191,14 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
         </p>
       </header>
 
-      <ShareBar title={article.title} path={sharePath} />
+      <ShareBar
+        section="lessons"
+        title={article.title}
+        excerpt={article.summary}
+        path={sharePath}
+        category={article.category}
+        fileSlug={article.slug}
+      />
 
       <div className="space-y-10">
         {article.sections.map((sec, idx) => (
@@ -220,8 +227,6 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
           </section>
         ))}
       </div>
-
-      <ShareBar title={article.title} path={sharePath} />
 
       {/* Previous / Next Article Navigation */}
       <div className="pt-8 border-t border-[rgba(218,165,58,0.2)] grid grid-cols-1 sm:grid-cols-2 gap-4">
