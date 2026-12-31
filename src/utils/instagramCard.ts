@@ -1,11 +1,20 @@
 import QRCode from 'qrcode';
+import {
+  LESSON_ARTICLES,
+  PROJECTS,
+  STORY_STATIONS,
+} from '../data/content';
 import { SITE_INFO } from '../siteConfig';
-import { type ShareItemPayload } from './shareText';
+import {
+  type ShareCardTopicKey,
+  type ShareItemPayload,
+} from './shareText';
 import cardArtFairness from '../assets/images/card_art_fairness_1798733716579.jpg';
 import cardArtJourney from '../assets/images/card_art_journey_1798731445800.jpg';
 import cardArtLeadership from '../assets/images/card_art_leadership_1798731443046.jpg';
 import cardArtLearning from '../assets/images/card_art_learning_1798731439854.jpg';
 import cardArtSea from '../assets/images/card_art_sea_1798731444401.jpg';
+import cardArtSolidarity from '../assets/images/card_art_solidarity_1798734215965.jpg';
 import cardArtTech from '../assets/images/card_art_tech_1798731444289.jpg';
 
 export type ShareCardVariant =
@@ -15,13 +24,7 @@ export type ShareCardVariant =
   | 'whatsapp'
   | 'x';
 type ShareCardFormat = 'square' | 'landscape';
-export type ShareCardTopic =
-  | 'fairness'
-  | 'leadership'
-  | 'learning'
-  | 'tech'
-  | 'sea'
-  | 'journey';
+export type ShareCardTopic = ShareCardTopicKey;
 
 const CARD_BG = '#16181D';
 const CARD_GOLD = '#E5A93C';
@@ -33,6 +36,7 @@ const FONT_FAMILY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
  * Strictly zero faces, zero living-being details, and zero Sharia-conflicting elements.
  */
 export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
+  solidarity: cardArtSolidarity,
   fairness: cardArtFairness,
   leadership: cardArtLeadership,
   learning: cardArtLearning,
@@ -41,46 +45,72 @@ export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
   journey: cardArtJourney,
 };
 
+/**
+ * Optional explicit per-article overrides (kept empty by default so ALL articles
+ * use full-article local semantic scoring automatically).
+ */
+export const ARTICLE_CARD_TOPIC_OVERRIDES: Partial<
+  Record<string, ShareCardTopic>
+> = {};
+
 interface WeightedTopicRule {
   topic: ShareCardTopic;
-  /** High-precision domain phrases & stems scored across body, title/summary, and tags */
+  /** High-precision normalized Arabic/Latin semantic signals */
   keywords: string[];
 }
 
 const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
   {
-    topic: 'fairness',
+    topic: 'solidarity',
     keywords: [
       'يتقاسم',
       'تقاسم',
       'العبء',
-      'العدل',
-      'العدالة',
       'التكافل',
       'تضامن',
-      'كرامة',
-      'تسريح',
-      'بدون راتب',
-      'إجازة',
-      'أسرهم',
-      'العائلة',
+      'تكاتف',
+      'زملائهم',
+      'زملاء',
       'الموظفون',
       'الموظفين',
-      'زملائهم',
-      'نعاني جميعاً',
-      'حماية الإنسان',
+      'اسرهم',
+      'العائله',
+      'حمايه الانسان',
+      'نعاني جميعا',
+      'الامان',
+      'كرامه',
       'الولاء',
-      'تشابمان',
-      'باري-ويميلر',
-      'تكاتف',
-      'إنصاف',
-      'المساواة',
-      'الرحمة',
+      'تسريح',
+      'بدون راتب',
+      'اجازه',
+      'التعافي',
+      'تجاوز الازمه',
+      'اعلي ارباح',
+      'الرحمه',
       'الرفق',
       'التعاون',
-      'إطعام',
-      'صدقة',
+      'المسانده',
+      'فريق واحد',
+      'العدل',
+      'باري-ويميلر',
+      'تشابمان',
       'chapman',
+    ],
+  },
+  {
+    topic: 'fairness',
+    keywords: [
+      'محكمه',
+      'قانون',
+      'قانوني',
+      'تحكيم',
+      'نزاع',
+      'ميثاق',
+      'العداله القانونيه',
+      'حقوق قانونيه',
+      'انصاف',
+      'المساواه',
+      'اتفاقيه',
     ],
   },
   {
@@ -88,19 +118,18 @@ const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
     keywords: [
       'البحر',
       'البحري',
-      'البحرية',
+      'البحريه',
       'الصيد',
       'الصياد',
-      'مِحداق',
       'محداق',
-      'الإبحار',
+      'الابحار',
       'قارب',
-      'الأمواج',
+      'الامواج',
       'المد والجزر',
       'الساحل',
       'الخليج',
-      'سترات النجاة',
-      'الملاحة',
+      'سترات النجاه',
+      'الملاحه',
       'sea-fishing',
     ],
   },
@@ -111,18 +140,18 @@ const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
       'التطبيق',
       'تطبيقات',
       'برمج',
-      'البرمجة',
-      'نموذج أولي',
-      'بوابة الدفع',
+      'البرمجه',
+      'نموذج اولي',
+      'بوابه الدفع',
       'طويق باي',
       'متاجر',
-      'أندرويد',
-      'أبل',
+      'اندرويد',
+      'ابل',
       'المستخدمين',
       'شاشات',
-      'منصة رقمية',
-      'مشاريع رقمية',
-      'وثيقة عمل حر',
+      'منصه رقميه',
+      'مشاريع رقميه',
+      'وثيقه عمل حر',
       'first-app',
     ],
   },
@@ -132,17 +161,17 @@ const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
       'الفضول',
       'المعرفي',
       'التعلم',
-      'القراءة',
+      'القراءه',
       'اكتشاف',
       'الاكتشاف',
-      'المعرفة',
+      'المعرفه',
       'بيل غيتس',
       'مايكروسوفت',
       'حاسوب',
-      'دراسة',
+      'دراسه',
       'التعليم',
-      'مدرسة',
-      'جامعة',
+      'مدرسه',
+      'جامعه',
       'bill-gates',
       'curiosity',
     ],
@@ -150,39 +179,50 @@ const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
   {
     topic: 'leadership',
     keywords: [
-      'قيادة',
-      'قيادية',
+      'قياده',
+      'قياديه',
       'القائد',
-      'قادة',
+      'قاده',
       'قرارات',
-      'بوصلة',
-      'إدارة',
+      'بوصله',
+      'اداره',
       'توجيه',
-      'رؤية',
-      'استراتيجية',
+      'رؤيه',
+      'استراتيجيه',
       'التخطيط',
-      'الأولويات',
+      'الاولويات',
       'انضباط',
-      'إعادة بناء',
+      'اعاده بناء',
     ],
   },
   {
     topic: 'journey',
     keywords: [
-      'المثابرة',
+      'المثابره',
       'مسيرتي',
-      'محطة',
-      'رحلة',
-      'الشعلة',
+      'محطه',
+      'رحله',
+      'الشعله',
       'شعلتك',
       'الصبر',
-      'التأمل',
+      'التامل',
       'الهدوء',
       'الاستمرار',
-      'خطوة واقعية',
+      'خطوه واقعيه',
     ],
   },
 ];
+
+function normalizeArabicForMatching(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function countKeywordMatches(text: string, keyword: string): number {
   if (!text || !keyword) return 0;
@@ -199,24 +239,105 @@ function countKeywordMatches(text: string, keyword: string): number {
 }
 
 /**
- * Full-content local topic scorer (zero API keys, zero tokens).
- * Evaluates full article body text with highest priority, followed by title + summary,
- * and uses category/tags only as a lightweight fallback tie-breaker.
+ * Guarantees full-article local body text is always available even if a caller
+ * omits bodyText, by resolving it locally from content collections (zero API calls).
+ */
+function resolveFullLocalBodyText(payload: ShareItemPayload): string {
+  if (payload.bodyText && payload.bodyText.trim().length > 0) {
+    return payload.bodyText;
+  }
+
+  const slugFromUrl = (() => {
+    try {
+      const parsed = new URL(payload.url);
+      if (parsed.hash) return parsed.hash.replace(/^#/, '');
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      return segments[segments.length - 1] ?? '';
+    } catch {
+      return '';
+    }
+  })();
+
+  const candidateSlug = payload.fileSlug || slugFromUrl;
+
+  if (payload.section === 'lessons') {
+    const found = LESSON_ARTICLES.find(
+      (a) => a.slug === candidateSlug || a.slug === slugFromUrl
+    );
+    if (found) {
+      return found.sections
+        .flatMap((sec) => [
+          sec.heading,
+          ...sec.paragraphs,
+          ...(sec.points ?? []),
+        ])
+        .filter(Boolean)
+        .join('\n');
+    }
+  } else if (payload.section === 'story') {
+    const numMatch = `${candidateSlug} ${slugFromUrl}`.match(/(\d+)/);
+    const stationNum = numMatch ? Number(numMatch[1]) : NaN;
+    const found = STORY_STATIONS.find((s) => s.number === stationNum);
+    if (found) {
+      return [...found.paragraphs, found.takeaway].join('\n');
+    }
+  } else if (payload.section === 'projects') {
+    const normalizedId = candidateSlug.replace(/^project-/, '');
+    const found = PROJECTS.find(
+      (p) => p.id === normalizedId || p.id === slugFromUrl
+    );
+    if (found) {
+      return found.description;
+    }
+  }
+
+  return '';
+}
+
+/**
+ * Default full-article local semantic artwork selector (zero API keys, zero tokens).
+ * 1. Honors an explicit per-article override only if set.
+ * 2. Scores normalized semantic themes across full local body text (highest weight),
+ *    title + summary (secondary), and category/tags (light fallback tie-breaker).
+ * 3. Prioritizes solidarity/mutual-support/recovery cues over generic leadership or
+ *    legal symbols whenever the article body emphasizes them.
+ * 4. Safely falls back to 'journey' (or 'tech' for projects) if unmatched.
  */
 export function resolveShareCardTopic(
   payload: ShareItemPayload
 ): ShareCardTopic {
-  const bodyNorm = (payload.bodyText ?? '').toLowerCase();
-  const leadNorm = `${payload.title} ${payload.excerpt}`.toLowerCase();
-  const metaNorm = [
-    payload.category ?? '',
-    ...(payload.tags ?? []),
-    payload.fileSlug ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
+  if (payload.cardTopicOverride) {
+    return payload.cardTopicOverride;
+  }
 
-  const scores: Record<ShareCardTopic, number> = {
+  const overrideKey = payload.fileSlug?.trim();
+  if (overrideKey && ARTICLE_CARD_TOPIC_OVERRIDES[overrideKey]) {
+    return ARTICLE_CARD_TOPIC_OVERRIDES[overrideKey] as ShareCardTopic;
+  }
+
+  const fullBody = resolveFullLocalBodyText(payload);
+  const bodyNorm = normalizeArabicForMatching(fullBody);
+  const leadNorm = normalizeArabicForMatching(
+    `${payload.title} ${payload.excerpt}`
+  );
+  const metaNorm = normalizeArabicForMatching(
+    [payload.category ?? '', ...(payload.tags ?? []), payload.fileSlug ?? ''].join(
+      ' '
+    )
+  );
+
+  const totalScores: Record<ShareCardTopic, number> = {
+    solidarity: 0,
+    fairness: 0,
+    leadership: 0,
+    learning: 0,
+    tech: 0,
+    sea: 0,
+    journey: 0,
+  };
+
+  const bodyScores: Record<ShareCardTopic, number> = {
+    solidarity: 0,
     fairness: 0,
     leadership: 0,
     learning: 0,
@@ -226,24 +347,48 @@ export function resolveShareCardTopic(
   };
 
   for (const rule of TOPIC_SIGNAL_RULES) {
-    let score = 0;
+    let total = 0;
+    let bodyOnly = 0;
     for (const rawKw of rule.keywords) {
-      const kw = rawKw.toLowerCase();
-      // Full body text carries highest authority (3 pts first hit + 1.5 pts additional hits)
+      const kw = normalizeArabicForMatching(rawKw);
+      if (!kw) continue;
+
+      // Full article body carries highest priority (3 pts first hit + 1.5 pts extra hits)
       const bodyHits = countKeywordMatches(bodyNorm, kw);
       if (bodyHits > 0) {
-        score += 3 + (bodyHits - 1) * 1.5;
+        const pts = 3 + (bodyHits - 1) * 1.5;
+        bodyOnly += pts;
+        total += pts;
       }
-      // Title + summary carry secondary editorial signal (2 pts)
+      // Title + summary carry secondary weight (2 pts)
       if (leadNorm.includes(kw)) {
-        score += 2;
+        total += 2;
       }
-      // Category / tags act only as light fallback (0.75 pts) so broad tags never override full text
+      // Category / tags act strictly as light fallback (0.75 pts)
       if (metaNorm.includes(kw)) {
-        score += 0.75;
+        total += 0.75;
       }
     }
-    scores[rule.topic] = score;
+    bodyScores[rule.topic] = bodyOnly;
+    totalScores[rule.topic] = total;
+  }
+
+  // Prioritize solidarity/mutual-support/recovery over generic leadership or legal symbols
+  // when the article body clearly emphasizes mutual support or crisis recovery.
+  if (bodyScores.solidarity >= 6) {
+    totalScores.solidarity += 6;
+    if (totalScores.solidarity >= totalScores.leadership) {
+      totalScores.leadership = Math.min(
+        totalScores.leadership,
+        totalScores.solidarity - 1
+      );
+    }
+    if (totalScores.solidarity >= totalScores.fairness) {
+      totalScores.fairness = Math.min(
+        totalScores.fairness,
+        totalScores.solidarity - 1
+      );
+    }
   }
 
   let bestTopic: ShareCardTopic =
@@ -251,7 +396,7 @@ export function resolveShareCardTopic(
   let bestScore = 0;
 
   for (const rule of TOPIC_SIGNAL_RULES) {
-    const candidateScore = scores[rule.topic];
+    const candidateScore = totalScores[rule.topic];
     if (candidateScore > bestScore) {
       bestScore = candidateScore;
       bestTopic = rule.topic;
@@ -496,7 +641,63 @@ function drawCanvasTopicLineArtFallback(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  if (topic === 'fairness') {
+  if (topic === 'solidarity') {
+    // Solidarity & dawn recovery: woven golden interlocking arches cradling a radiant dawn sphere with subtle rays
+    const dawnGlow = ctx.createRadialGradient(0, -14, 12, 0, -14, 148);
+    dawnGlow.addColorStop(0, 'rgba(247, 209, 122, 0.52)');
+    dawnGlow.addColorStop(0.45, 'rgba(229, 169, 60, 0.16)');
+    dawnGlow.addColorStop(1, 'rgba(22, 24, 29, 0)');
+    ctx.fillStyle = dawnGlow;
+    ctx.beginPath();
+    ctx.arc(0, -14, 148, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle delicate golden dawn rays radiating upward-right
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+    for (let i = 0; i < 9; i++) {
+      const angle = -Math.PI * 0.85 + (i * Math.PI * 0.85) / 8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * 52, -14 + Math.sin(angle) * 52);
+      ctx.lineTo(Math.cos(angle) * 142, -14 + Math.sin(angle) * 142);
+      ctx.stroke();
+    }
+
+    // Radiant geometric dawn sphere
+    ctx.strokeStyle = CARD_GOLD;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, -14, 44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 44, 18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 18, 44, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Woven interlocking golden supporting arcs cradling the dawn sphere
+    ctx.lineWidth = 2.6;
+    for (const offset of [0, 14, 28]) {
+      ctx.beginPath();
+      ctx.moveTo(-110, 4 + offset);
+      ctx.quadraticCurveTo(0, 74 + offset, 110, 4 + offset);
+      ctx.stroke();
+    }
+
+    // Interlocking symmetrical unity pillars rising from the base
+    ctx.lineWidth = 2.4;
+    for (const offset of [0, 14]) {
+      ctx.beginPath();
+      ctx.moveTo(-58 - offset, 152);
+      ctx.lineTo(-58 - offset, 64);
+      ctx.quadraticCurveTo(-58 - offset, 34, 0, 34 + offset * 0.6);
+      ctx.quadraticCurveTo(58 + offset, 34, 58 + offset, 64);
+      ctx.lineTo(58 + offset, 152);
+      ctx.stroke();
+    }
+  } else if (topic === 'fairness') {
     // Shared burden & fairness: interlocking symmetrical arches, three equal supporting pillars, and balanced scales
     ctx.lineWidth = 2.6;
 

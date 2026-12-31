@@ -22,6 +22,7 @@ import {
   buildWhatsAppUrl,
   buildXIntentUrl,
   buildXShareText,
+  type ShareCardTopicKey,
   type ShareItemPayload,
   type ShareSection,
 } from '../utils/shareText';
@@ -32,6 +33,7 @@ export interface ShareBarProps {
   title: string;
   excerpt: string;
   bodyText?: string;
+  cardTopicOverride?: ShareCardTopicKey;
   path: string;
   category?: string;
   tags?: string[];
@@ -45,6 +47,7 @@ export function ShareBar({
   title,
   excerpt,
   bodyText,
+  cardTopicOverride,
   path,
   category,
   tags,
@@ -66,6 +69,7 @@ export function ShareBar({
     title,
     excerpt,
     bodyText,
+    cardTopicOverride,
     url: canonicalUrl,
     category,
     tags,

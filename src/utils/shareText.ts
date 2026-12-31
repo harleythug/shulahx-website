@@ -2,11 +2,21 @@ import { SITE_INFO } from '../siteConfig';
 
 export type ShareSection = 'lessons' | 'story' | 'projects';
 
+export type ShareCardTopicKey =
+  | 'solidarity'
+  | 'fairness'
+  | 'leadership'
+  | 'learning'
+  | 'tech'
+  | 'sea'
+  | 'journey';
+
 export interface ShareItemPayload {
   section: ShareSection;
   title: string;
   excerpt: string;
   bodyText?: string;
+  cardTopicOverride?: ShareCardTopicKey;
   url: string;
   category?: string;
   tags?: string[];
