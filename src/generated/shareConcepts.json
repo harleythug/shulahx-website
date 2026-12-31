@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "builtAt": "2026-12-31T17:30:20.666Z",
+  "items": {
+    "sharing-the-burden-bob-chapman": {
+      "primary": "solidarity",
+      "confidence": 0.5296854037374731,
+      "neutral": false,
+      "top": [
+        {
+          "id": "solidarity",
+          "score": 317.9594311889665
+        },
+        {
+          "id": "leadership",
+          "score": 149.54096150697183
+        },
+        {
+          "id": "fairness",
+          "score": 91.13484428766472
+        },
+        {
+          "id": "resilience",
+          "score": 85.4447507425864
+        },
+        {
+          "id": "community",
+          "score": 56.880766866644734
+        }
+      ]
+    },
+    "curiosity-builds-future-bill-gates": {
+      "primary": "learning",
+      "confidence": 0.47657859717425066,
+      "neutral": false,
+      "top": [
+        {
+          "id": "learning",
+          "score": 236.45494232310048
+        },
+        {
+          "id": "curiosity",
+          "score": 123.76557761536233
+        },
+        {
+          "id": "vision",
+          "score": 77.94007524955643
+        },
+        {
+          "id": "tech",
+          "score": 70.13603062197322
+        },
+        {
+          "id": "leadership",
+          "score": 32.116547852943064
+        }
+      ]
+    },
+    "first-app-without-coding": {
+      "primary": "tech",
+      "confidence": 0.4371495886874255,
+      "neutral": false,
+      "top": [
+        {
+          "id": "tech",
+          "score": 69.46001843213271
+        },
+        {
+          "id": "innovation",
+          "score": 39.095599943867754
+        },
+        {
+          "id": "journey",
+          "score": 34.75021169376808
+        },
+        {
+          "id": "initiative",
+          "score": 23.480758041903467
+        },
+        {
+          "id": "planning",
+          "score": 19.339017867852732
+        }
+      ]
+    },
+    "sea-fishing-preparation-rules": {
+      "primary": "sea",
+      "confidence": 0.40979086022606565,
+      "neutral": false,
+      "top": [
+        {
+          "id": "sea",
+          "score": 171.8412942939342
+        },
+        {
+          "id": "safety",
+          "score": 101.42230248245261
+        },
+        {
+          "id": "patience",
+          "score": 46.92200112927244
+        },
+        {
+          "id": "journey",
+          "score": 17.843730156397957
+        },
+        {
+          "id": "tech",
+          "score": 12.932651687426223
+        }
+      ]
+    },
+    "quiet-persistence": {
+      "primary": "persistence",
+      "secondary": "journey",
+      "confidence": 0.30908610415666876,
+      "neutral": false,
+      "top": [
+        {
+          "id": "persistence",
+          "score": 58.77019589329543
+        },
+        {
+          "id": "journey",
+          "score": 40.60514500380341
+        },
+        {
+          "id": "achievement",
+          "score": 17.906794117419153
+        },
+        {
+          "id": "discipline",
+          "score": 12.360959185672133
+        },
+        {
+          "id": "planning",
+          "score": 10.437854463879368
+        }
+      ]
+    },
+    "organizing-digital-ideas": {
+      "primary": "planning",
+      "confidence": 0.6449385240382991,
+      "neutral": false,
+      "top": [
+        {
+          "id": "planning",
+          "score": 42.13960634160682
+        },
+        {
+          "id": "learning",
+          "score": 14.962150823451031
+        },
+        {
+          "id": "tech",
+          "score": 12.469162244423538
+        },
+        {
+          "id": "innovation",
+          "score": 12.171366415072914
+        },
+        {
+          "id": "transparency",
+          "score": 10.193685818395112
+        }
+      ]
+    },
+    "transparent-web-presence": {
+      "primary": "transparency",
+      "confidence": 0.6902409765718324,
+      "neutral": false,
+      "top": [
+        {
+          "id": "transparency",
+          "score": 55.51522716316408
+        },
+        {
+          "id": "freelance",
+          "score": 17.196342550764346
+        },
+        {
+          "id": "fairness",
+          "score": 9.7515289279917
+        },
+        {
+          "id": "values",
+          "score": 9.7515289279917
+        }
+      ]
+    },
+    "story-1": {
+      "primary": "journey",
+      "secondary": "curiosity",
+      "confidence": 0.17248253670284644,
+      "neutral": false,
+      "top": [
+        {
+          "id": "journey",
+          "score": 34.082246663415745
+        },
+        {
+          "id": "curiosity",
+          "score": 28.20365430220519
+        },
+        {
+          "id": "learning",
+          "score": 15.934690626975346
+        },
+        {
+          "id": "initiative",
+          "score": 13.57961802218748
+        },
+        {
+          "id": "achievement",
+          "score": 10.193685818395112
+        }
+      ]
+    },
+    "story-2": {
+      "primary": "journey",
+      "secondary": "persistence",
+      "confidence": 0.13233873026268364,
+      "neutral": false,
+      "top": [
+        {
+          "id": "journey",
+          "score": 31.70141548925743
+        },
+        {
+          "id": "persistence",
+          "score": 27.50609041574699
+        },
+        {
+          "id": "achievement",
+          "score": 26.3427997772816
+        },
+        {
+          "id": "sea",
+          "score": 5.115275889396805
+        },
+        {
+          "id": "patience",
+          "score": 5.115275889396805
+        }
+      ]
+    },
+    "story-3": {
+      "primary": "focus",
+      "confidence": 0.47423824985947133,
+      "neutral": false,
+      "top": [
+        {
+          "id": "focus",
+          "score": 68.82528060793172
+        },
+        {
+          "id": "planning",
+          "score": 36.18569998586493
+        },
+        {
+          "id": "discipline",
+          "score": 29.92047206327822
+        },
+        {
+          "id": "journey",
+          "score": 17.284822943769136
+        },
+        {
+          "id": "patience",
+          "score": 13.646417160044308
+        }
+      ]
+    },
+    "story-4": {
+      "primary": "sea",
+      "confidence": 0.45706146622871224,
+      "neutral": false,
+      "top": [
+        {
+          "id": "sea",
+          "score": 112.51438914758666
+        },
+        {
+          "id": "patience",
+          "score": 61.08839747150573
+        },
+        {
+          "id": "safety",
+          "score": 41.3656809823009
+        },
+        {
+          "id": "journey",
+          "score": 36.9360478594534
+        },
+        {
+          "id": "learning",
+          "score": 16.989476363991855
+        }
+      ]
+    },
+    "story-5": {
+      "primary": "freelance",
+      "confidence": 0.5210206233164397,
+      "neutral": false,
+      "top": [
+        {
+          "id": "freelance",
+          "score": 120.88798833105038
+        },
+        {
+          "id": "transparency",
+          "score": 57.902853298815
+        },
+        {
+          "id": "discipline",
+          "score": 10.317356946169696
+        },
+        {
+          "id": "planning",
+          "score": 9.060725911705358
+        },
+        {
+          "id": "fairness",
+          "score": 6.7235869903479415
+        }
+      ]
+    },
+    "story-6": {
+      "primary": "tech",
+      "confidence": 0.6931438717220748,
+      "neutral": false,
+      "top": [
+        {
+          "id": "tech",
+          "score": 101.31199350126494
+        },
+        {
+          "id": "innovation",
+          "score": 31.08820607322333
+        },
+        {
+          "id": "planning",
+          "score": 22.527674693879632
+        },
+        {
+          "id": "learning",
+          "score": 19.808788235548857
+        },
+        {
+          "id": "initiative",
+          "score": 2.79941427546677
+        }
+      ]
+    },
+    "story-7": {
+      "primary": "sea",
+      "confidence": 0.8043638906680146,
+      "neutral": false,
+      "top": [
+        {
+          "id": "sea",
+          "score": 95.74492209490349
+        },
+        {
+          "id": "patience",
+          "score": 18.731164046136595
+        },
+        {
+          "id": "safety",
+          "score": 16.90545908387566
+        },
+        {
+          "id": "journey",
+          "score": 10.142805345894095
+        },
+        {
+          "id": "innovation",
+          "score": 8.666535007918649
+        }
+      ]
+    },
+    "story-8": {
+      "primary": "resilience",
+      "secondary": "journey",
+      "confidence": 0.3090975644906311,
+      "neutral": false,
+      "top": [
+        {
+          "id": "resilience",
+          "score": 43.97983371347812
+        },
+        {
+          "id": "journey",
+          "score": 30.38577422562999
+        },
+        {
+          "id": "vision",
+          "score": 15.815842278079426
+        },
+        {
+          "id": "leadership",
+          "score": 14.58098298783723
+        },
+        {
+          "id": "planning",
+          "score": 12.060772766333663
+        }
+      ]
+    },
+    "story-9": {
+      "primary": "journey",
+      "confidence": 0.6319513294635792,
+      "neutral": false,
+      "top": [
+        {
+          "id": "journey",
+          "score": 65.48898437544247
+        },
+        {
+          "id": "persistence",
+          "score": 24.103133633530078
+        },
+        {
+          "id": "learning",
+          "score": 20.380911932546695
+        },
+        {
+          "id": "sea",
+          "score": 20.322599495168845
+        },
+        {
+          "id": "family",
+          "score": 17.954580988141238
+        }
+      ]
+    },
+    "story-10": {
+      "primary": "tech",
+      "confidence": 0.5371104712728497,
+      "neutral": false,
+      "top": [
+        {
+          "id": "tech",
+          "score": 98.94102659356167
+        },
+        {
+          "id": "freelance",
+          "score": 45.7987651711371
+        },
+        {
+          "id": "journey",
+          "score": 43.649673430696154
+        },
+        {
+          "id": "learning",
+          "score": 31.995897711604435
+        },
+        {
+          "id": "innovation",
+          "score": 27.239431629981507
+        }
+      ]
+    },
+    "project-mihdaq": {
+      "primary": "sea",
+      "confidence": 0.8199999999859392,
+      "neutral": false,
+      "top": [
+        {
+          "id": "sea",
+          "score": 58.317706711719076
+        },
+        {
+          "id": "patience",
+          "score": 10.497187208109434
+        },
+        {
+          "id": "safety",
+          "score": 10.497187208109434
+        },
+        {
+          "id": "tech",
+          "score": 10.0580045583924
+        },
+        {
+          "id": "achievement",
+          "score": 2.028561069178819
+        }
+      ]
+    },
+    "project-namaa": {
+      "primary": "growth",
+      "confidence": 0.4683189337667282,
+      "neutral": false,
+      "top": [
+        {
+          "id": "growth",
+          "score": 56.86478619274186
+        },
+        {
+          "id": "innovation",
+          "score": 30.23393015361571
+        },
+        {
+          "id": "initiative",
+          "score": 29.002044955795217
+        },
+        {
+          "id": "tech",
+          "score": 15.246274059868838
+        },
+        {
+          "id": "freelance",
+          "score": 12.232422982074135
+        }
+      ]
+    },
+    "project-serene-spa": {
+      "primary": "wellness",
+      "confidence": 0.7440554660967444,
+      "neutral": false,
+      "top": [
+        {
+          "id": "wellness",
+          "score": 67.95790545596742
+        },
+        {
+          "id": "tech",
+          "score": 17.39345443622503
+        },
+        {
+          "id": "family",
+          "score": 12.232422982074135
+        },
+        {
+          "id": "innovation",
+          "score": 5.302428369036189
+        },
+        {
+          "id": "learning",
+          "score": 3.058105745518534
+        }
+      ]
+    },
+    "project-family-apps": {
+      "primary": "family",
+      "secondary": "tech",
+      "confidence": 0.10466747194341594,
+      "neutral": false,
+      "top": [
+        {
+          "id": "family",
+          "score": 28.95919702275268
+        },
+        {
+          "id": "tech",
+          "score": 25.92811108076519
+        },
+        {
+          "id": "innovation",
+          "score": 23.277683894851936
+        },
+        {
+          "id": "wellness",
+          "score": 5.212655464095482
+        },
+        {
+          "id": "community",
+          "score": 5.212655464095482
+        }
+      ]
+    }
+  }
+}

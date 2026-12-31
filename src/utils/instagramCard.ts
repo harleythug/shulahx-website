@@ -1,14 +1,17 @@
 import QRCode from 'qrcode';
-import {
-  LESSON_ARTICLES,
-  PROJECTS,
-  STORY_STATIONS,
-} from '../data/content';
 import { SITE_INFO } from '../siteConfig';
+import {
+  ASSET_BACKED_CONCEPTS,
+  selectShareCardConcepts,
+  type ShareCardConceptId,
+  type ShareConceptIndex,
+} from './shareConcepts';
+import { drawConceptAccent, drawProceduralConcept } from './conceptArt';
 import {
   type ShareCardTopicKey,
   type ShareItemPayload,
 } from './shareText';
+import shareConceptsIndex from '../generated/shareConcepts.json';
 import cardArtFairness from '../assets/images/card_art_fairness_1798733716579.jpg';
 import cardArtJourney from '../assets/images/card_art_journey_1798731445800.jpg';
 import cardArtLeadership from '../assets/images/card_art_leadership_1798731443046.jpg';
@@ -25,6 +28,8 @@ export type ShareCardVariant =
   | 'x';
 type ShareCardFormat = 'square' | 'landscape';
 export type ShareCardTopic = ShareCardTopicKey;
+
+const SHARE_CONCEPTS_INDEX = shareConceptsIndex as ShareConceptIndex;
 
 const CARD_BG = '#16181D';
 const CARD_GOLD = '#E5A93C';
@@ -45,371 +50,8 @@ export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
   journey: cardArtJourney,
 };
 
-/**
- * Optional explicit per-article overrides (kept empty by default so ALL articles
- * use full-article local semantic scoring automatically).
- */
-export const ARTICLE_CARD_TOPIC_OVERRIDES: Partial<
-  Record<string, ShareCardTopic>
-> = {};
-
-interface WeightedTopicRule {
-  topic: ShareCardTopic;
-  /** High-precision normalized Arabic/Latin semantic signals */
-  keywords: string[];
-}
-
-const TOPIC_SIGNAL_RULES: WeightedTopicRule[] = [
-  {
-    topic: 'solidarity',
-    keywords: [
-      'يتقاسم',
-      'تقاسم',
-      'العبء',
-      'التكافل',
-      'تضامن',
-      'تكاتف',
-      'زملائهم',
-      'زملاء',
-      'الموظفون',
-      'الموظفين',
-      'اسرهم',
-      'العائله',
-      'حمايه الانسان',
-      'نعاني جميعا',
-      'الامان',
-      'كرامه',
-      'الولاء',
-      'تسريح',
-      'بدون راتب',
-      'اجازه',
-      'التعافي',
-      'تجاوز الازمه',
-      'اعلي ارباح',
-      'الرحمه',
-      'الرفق',
-      'التعاون',
-      'المسانده',
-      'فريق واحد',
-      'العدل',
-      'باري-ويميلر',
-      'تشابمان',
-      'chapman',
-    ],
-  },
-  {
-    topic: 'fairness',
-    keywords: [
-      'محكمه',
-      'قانون',
-      'قانوني',
-      'تحكيم',
-      'نزاع',
-      'ميثاق',
-      'العداله القانونيه',
-      'حقوق قانونيه',
-      'انصاف',
-      'المساواه',
-      'اتفاقيه',
-    ],
-  },
-  {
-    topic: 'sea',
-    keywords: [
-      'البحر',
-      'البحري',
-      'البحريه',
-      'الصيد',
-      'الصياد',
-      'محداق',
-      'الابحار',
-      'قارب',
-      'الامواج',
-      'المد والجزر',
-      'الساحل',
-      'الخليج',
-      'سترات النجاه',
-      'الملاحه',
-      'sea-fishing',
-    ],
-  },
-  {
-    topic: 'tech',
-    keywords: [
-      'تطبيق',
-      'التطبيق',
-      'تطبيقات',
-      'برمج',
-      'البرمجه',
-      'نموذج اولي',
-      'بوابه الدفع',
-      'طويق باي',
-      'متاجر',
-      'اندرويد',
-      'ابل',
-      'المستخدمين',
-      'شاشات',
-      'منصه رقميه',
-      'مشاريع رقميه',
-      'وثيقه عمل حر',
-      'first-app',
-    ],
-  },
-  {
-    topic: 'learning',
-    keywords: [
-      'الفضول',
-      'المعرفي',
-      'التعلم',
-      'القراءه',
-      'اكتشاف',
-      'الاكتشاف',
-      'المعرفه',
-      'بيل غيتس',
-      'مايكروسوفت',
-      'حاسوب',
-      'دراسه',
-      'التعليم',
-      'مدرسه',
-      'جامعه',
-      'bill-gates',
-      'curiosity',
-    ],
-  },
-  {
-    topic: 'leadership',
-    keywords: [
-      'قياده',
-      'قياديه',
-      'القائد',
-      'قاده',
-      'قرارات',
-      'بوصله',
-      'اداره',
-      'توجيه',
-      'رؤيه',
-      'استراتيجيه',
-      'التخطيط',
-      'الاولويات',
-      'انضباط',
-      'اعاده بناء',
-    ],
-  },
-  {
-    topic: 'journey',
-    keywords: [
-      'المثابره',
-      'مسيرتي',
-      'محطه',
-      'رحله',
-      'الشعله',
-      'شعلتك',
-      'الصبر',
-      'التامل',
-      'الهدوء',
-      'الاستمرار',
-      'خطوه واقعيه',
-    ],
-  },
-];
-
-function normalizeArabicForMatching(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function countKeywordMatches(text: string, keyword: string): number {
-  if (!text || !keyword) return 0;
-  let count = 0;
-  let pos = 0;
-  while (true) {
-    const idx = text.indexOf(keyword, pos);
-    if (idx === -1) break;
-    count++;
-    pos = idx + keyword.length;
-    if (count >= 4) break; // Cap repetition weight per single keyword
-  }
-  return count;
-}
-
-/**
- * Guarantees full-article local body text is always available even if a caller
- * omits bodyText, by resolving it locally from content collections (zero API calls).
- */
-function resolveFullLocalBodyText(payload: ShareItemPayload): string {
-  if (payload.bodyText && payload.bodyText.trim().length > 0) {
-    return payload.bodyText;
-  }
-
-  const slugFromUrl = (() => {
-    try {
-      const parsed = new URL(payload.url);
-      if (parsed.hash) return parsed.hash.replace(/^#/, '');
-      const segments = parsed.pathname.split('/').filter(Boolean);
-      return segments[segments.length - 1] ?? '';
-    } catch {
-      return '';
-    }
-  })();
-
-  const candidateSlug = payload.fileSlug || slugFromUrl;
-
-  if (payload.section === 'lessons') {
-    const found = LESSON_ARTICLES.find(
-      (a) => a.slug === candidateSlug || a.slug === slugFromUrl
-    );
-    if (found) {
-      return found.sections
-        .flatMap((sec) => [
-          sec.heading,
-          ...sec.paragraphs,
-          ...(sec.points ?? []),
-        ])
-        .filter(Boolean)
-        .join('\n');
-    }
-  } else if (payload.section === 'story') {
-    const numMatch = `${candidateSlug} ${slugFromUrl}`.match(/(\d+)/);
-    const stationNum = numMatch ? Number(numMatch[1]) : NaN;
-    const found = STORY_STATIONS.find((s) => s.number === stationNum);
-    if (found) {
-      return [...found.paragraphs, found.takeaway].join('\n');
-    }
-  } else if (payload.section === 'projects') {
-    const normalizedId = candidateSlug.replace(/^project-/, '');
-    const found = PROJECTS.find(
-      (p) => p.id === normalizedId || p.id === slugFromUrl
-    );
-    if (found) {
-      return found.description;
-    }
-  }
-
-  return '';
-}
-
-/**
- * Default full-article local semantic artwork selector (zero API keys, zero tokens).
- * 1. Honors an explicit per-article override only if set.
- * 2. Scores normalized semantic themes across full local body text (highest weight),
- *    title + summary (secondary), and category/tags (light fallback tie-breaker).
- * 3. Prioritizes solidarity/mutual-support/recovery cues over generic leadership or
- *    legal symbols whenever the article body emphasizes them.
- * 4. Safely falls back to 'journey' (or 'tech' for projects) if unmatched.
- */
-export function resolveShareCardTopic(
-  payload: ShareItemPayload
-): ShareCardTopic {
-  if (payload.cardTopicOverride) {
-    return payload.cardTopicOverride;
-  }
-
-  const overrideKey = payload.fileSlug?.trim();
-  if (overrideKey && ARTICLE_CARD_TOPIC_OVERRIDES[overrideKey]) {
-    return ARTICLE_CARD_TOPIC_OVERRIDES[overrideKey] as ShareCardTopic;
-  }
-
-  const fullBody = resolveFullLocalBodyText(payload);
-  const bodyNorm = normalizeArabicForMatching(fullBody);
-  const leadNorm = normalizeArabicForMatching(
-    `${payload.title} ${payload.excerpt}`
-  );
-  const metaNorm = normalizeArabicForMatching(
-    [payload.category ?? '', ...(payload.tags ?? []), payload.fileSlug ?? ''].join(
-      ' '
-    )
-  );
-
-  const totalScores: Record<ShareCardTopic, number> = {
-    solidarity: 0,
-    fairness: 0,
-    leadership: 0,
-    learning: 0,
-    tech: 0,
-    sea: 0,
-    journey: 0,
-  };
-
-  const bodyScores: Record<ShareCardTopic, number> = {
-    solidarity: 0,
-    fairness: 0,
-    leadership: 0,
-    learning: 0,
-    tech: 0,
-    sea: 0,
-    journey: 0,
-  };
-
-  for (const rule of TOPIC_SIGNAL_RULES) {
-    let total = 0;
-    let bodyOnly = 0;
-    for (const rawKw of rule.keywords) {
-      const kw = normalizeArabicForMatching(rawKw);
-      if (!kw) continue;
-
-      // Full article body carries highest priority (3 pts first hit + 1.5 pts extra hits)
-      const bodyHits = countKeywordMatches(bodyNorm, kw);
-      if (bodyHits > 0) {
-        const pts = 3 + (bodyHits - 1) * 1.5;
-        bodyOnly += pts;
-        total += pts;
-      }
-      // Title + summary carry secondary weight (2 pts)
-      if (leadNorm.includes(kw)) {
-        total += 2;
-      }
-      // Category / tags act strictly as light fallback (0.75 pts)
-      if (metaNorm.includes(kw)) {
-        total += 0.75;
-      }
-    }
-    bodyScores[rule.topic] = bodyOnly;
-    totalScores[rule.topic] = total;
-  }
-
-  // Prioritize solidarity/mutual-support/recovery over generic leadership or legal symbols
-  // when the article body clearly emphasizes mutual support or crisis recovery.
-  if (bodyScores.solidarity >= 6) {
-    totalScores.solidarity += 6;
-    if (totalScores.solidarity >= totalScores.leadership) {
-      totalScores.leadership = Math.min(
-        totalScores.leadership,
-        totalScores.solidarity - 1
-      );
-    }
-    if (totalScores.solidarity >= totalScores.fairness) {
-      totalScores.fairness = Math.min(
-        totalScores.fairness,
-        totalScores.solidarity - 1
-      );
-    }
-  }
-
-  let bestTopic: ShareCardTopic =
-    payload.section === 'projects' ? 'tech' : 'journey';
-  let bestScore = 0;
-
-  for (const rule of TOPIC_SIGNAL_RULES) {
-    const candidateScore = totalScores[rule.topic];
-    if (candidateScore > bestScore) {
-      bestScore = candidateScore;
-      bestTopic = rule.topic;
-    }
-  }
-
-  return bestTopic;
-}
-
-export function resolveShareCardArtwork(payload: ShareItemPayload): string {
-  const topic = resolveShareCardTopic(payload);
-  return TOPIC_CARD_ARTWORK[topic];
-}
+// Topic → artwork resolution now lives in src/utils/shareConcepts.ts
+// (selectShareCardConcepts) and src/utils/conceptArt.ts (procedural line-art).
 
 function getCardFormat(variant: ShareCardVariant): ShareCardFormat {
   return variant === 'instagram' ? 'square' : 'landscape';
@@ -588,10 +230,10 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 async function loadTopicCardImage(
-  topic: ShareCardTopic
+  topic: ShareCardConceptId
 ): Promise<HTMLImageElement | null> {
-  const topicArtworkSrc = TOPIC_CARD_ARTWORK[topic];
-  const dedicated = await loadImage(topicArtworkSrc);
+  const topicArtworkSrc = TOPIC_CARD_ARTWORK[topic as ShareCardTopic];
+  const dedicated = topicArtworkSrc ? await loadImage(topicArtworkSrc) : null;
   if (dedicated) return dedicated;
   if (topic !== 'journey') {
     return loadImage(TOPIC_CARD_ARTWORK.journey);
@@ -1292,9 +934,13 @@ export async function generateShareCardCanvas(
   ctx.fillStyle = CARD_BG;
   ctx.fillRect(0, 0, g.width, g.height);
 
-  // 2. LEFT: Borderless blended golden line-art/silhouette mapped per topic
-  const cardTopic = resolveShareCardTopic(payload);
-  const bgImg = await loadTopicCardImage(cardTopic);
+  // 2. LEFT: Borderless blended golden line-art/silhouette mapped per concept
+  const selection = selectShareCardConcepts(payload, SHARE_CONCEPTS_INDEX);
+  const primaryConcept: ShareCardConceptId = selection.neutral
+    ? 'journey'
+    : selection.primary;
+  const assetBacked = ASSET_BACKED_CONCEPTS.has(primaryConcept);
+  const bgImg = assetBacked ? await loadTopicCardImage(primaryConcept) : null;
   if (bgImg) {
     ctx.save();
     ctx.beginPath();
@@ -1327,7 +973,16 @@ export async function generateShareCardCanvas(
     ctx.restore();
   } else {
     // Guaranteed direct-canvas golden line-art/silhouette fallback if image fails to load
-    drawCanvasTopicLineArtFallback(ctx, cardTopic, g.imageWidth, g.height);
+    if (assetBacked) {
+      drawCanvasTopicLineArtFallback(
+        ctx,
+        primaryConcept as ShareCardTopic,
+        g.imageWidth,
+        g.height
+      );
+    } else {
+      drawProceduralConcept(ctx, primaryConcept, g.imageWidth, g.height);
+    }
 
     const fadeStartX = Math.round(g.imageWidth * 0.68);
     const rightFade = ctx.createLinearGradient(fadeStartX, 0, g.imageFadeEndX, 0);
@@ -1335,6 +990,17 @@ export async function generateShareCardCanvas(
     rightFade.addColorStop(1, CARD_BG);
     ctx.fillStyle = rightFade;
     ctx.fillRect(fadeStartX, 0, g.imageWidth - fadeStartX, g.height);
+  }
+
+  // Optional secondary-concept accent (subdued emblem) when two concepts are close.
+  if (!selection.neutral && selection.secondary) {
+    drawConceptAccent(
+      ctx,
+      selection.secondary,
+      Math.round(g.imageWidth * 0.5),
+      g.height - 76,
+      92
+    );
   }
 
   // 3. RIGHT TOP: Brand lockup (flame motif + gold brand heading + motto)
