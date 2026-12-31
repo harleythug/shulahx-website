@@ -1,6 +1,11 @@
 import QRCode from 'qrcode';
 import { SITE_INFO } from '../siteConfig';
 import { type ShareItemPayload } from './shareText';
+import cardArtJourney from '../assets/images/card_art_journey_1798731445800.jpg';
+import cardArtLeadership from '../assets/images/card_art_leadership_1798731443046.jpg';
+import cardArtLearning from '../assets/images/card_art_learning_1798731439854.jpg';
+import cardArtSea from '../assets/images/card_art_sea_1798731444401.jpg';
+import cardArtTech from '../assets/images/card_art_tech_1798731444289.jpg';
 
 export type ShareCardVariant = 'instagram' | 'facebook' | 'linkedin' | 'x';
 type ShareCardFormat = 'square' | 'landscape';
@@ -17,14 +22,15 @@ const FONT_FAMILY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
 
 /**
  * Unified golden line-art/silhouette artwork library across all social channels.
+ * Bundled via Vite static imports for reliable loading in both dev and production.
  * Strictly zero faces, zero living-being details, and zero Sharia-conflicting elements.
  */
 export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
-  leadership: '/src/assets/images/card_art_leadership_1798731443046.jpg',
-  learning: '/src/assets/images/card_art_learning_1798731439854.jpg',
-  tech: '/src/assets/images/card_art_tech_1798731444289.jpg',
-  sea: '/src/assets/images/card_art_sea_1798731444401.jpg',
-  journey: '/src/assets/images/card_art_journey_1798731445800.jpg',
+  leadership: cardArtLeadership,
+  learning: cardArtLearning,
+  tech: cardArtTech,
+  sea: cardArtSea,
+  journey: cardArtJourney,
 };
 
 const TOPIC_MATCH_RULES: Array<{ topic: ShareCardTopic; keywords: string[] }> = [
@@ -273,23 +279,382 @@ function drawFlameMotif(
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
+    // Only request anonymous CORS for true cross-origin URLs; setting crossOrigin
+    // on same-origin paths strips session cookies in authenticated preview environments.
+    if (/^https?:\/\//i.test(src) && typeof window !== 'undefined') {
+      try {
+        if (new URL(src).origin !== window.location.origin) {
+          img.crossOrigin = 'anonymous';
+        }
+      } catch {
+        // Ignore malformed URL check
+      }
+    }
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        resolve(img);
+      } else {
+        resolve(null);
+      }
+    };
     img.onerror = () => resolve(null);
     img.src = src;
   });
 }
 
 async function loadTopicCardImage(
-  payload: ShareItemPayload
+  topic: ShareCardTopic
 ): Promise<HTMLImageElement | null> {
-  const topicArtworkSrc = resolveShareCardArtwork(payload);
+  const topicArtworkSrc = TOPIC_CARD_ARTWORK[topic];
   const dedicated = await loadImage(topicArtworkSrc);
   if (dedicated) return dedicated;
-  if (topicArtworkSrc !== TOPIC_CARD_ARTWORK.journey) {
+  if (topic !== 'journey') {
     return loadImage(TOPIC_CARD_ARTWORK.journey);
   }
   return null;
+}
+
+/**
+ * Direct-on-canvas golden line-art/silhouette fallback renderer per topic.
+ * Guaranteed Sharia-compliant (zero faces, zero living beings, pure geometric line-art)
+ * so the left artwork zone never renders blank even if external image decoding fails.
+ */
+function drawCanvasTopicLineArtFallback(
+  ctx: CanvasRenderingContext2D,
+  topic: ShareCardTopic,
+  zoneWidth: number,
+  zoneHeight: number
+) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, zoneWidth, zoneHeight);
+  ctx.clip();
+
+  const cx = zoneWidth * 0.44;
+  const cy = zoneHeight * 0.5;
+  const scale = Math.min(zoneWidth / 340, zoneHeight / 540);
+
+  // Subtle warm ambient backdrop behind the golden line-art
+  const ambient = ctx.createRadialGradient(
+    cx,
+    cy - 18 * scale,
+    12 * scale,
+    cx,
+    cy,
+    185 * scale
+  );
+  ambient.addColorStop(0, 'rgba(229, 169, 60, 0.22)');
+  ambient.addColorStop(0.55, 'rgba(229, 169, 60, 0.07)');
+  ambient.addColorStop(1, 'rgba(22, 24, 29, 0)');
+  ctx.fillStyle = ambient;
+  ctx.fillRect(0, 0, zoneWidth, zoneHeight);
+
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = CARD_GOLD;
+  ctx.fillStyle = CARD_GOLD;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (topic === 'leadership') {
+    // Architectural lighthouse beacon + stone arch bridge
+    const beam = ctx.createLinearGradient(14, -108, 175, -135);
+    beam.addColorStop(0, 'rgba(229, 169, 60, 0.42)');
+    beam.addColorStop(1, 'rgba(229, 169, 60, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(14, -118);
+    ctx.lineTo(175, -162);
+    ctx.lineTo(175, -66);
+    ctx.lineTo(14, -98);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.lineWidth = 2.6;
+    // Lighthouse roof & spire
+    ctx.beginPath();
+    ctx.moveTo(0, -166);
+    ctx.lineTo(0, -148);
+    ctx.moveTo(-24, -128);
+    ctx.lineTo(0, -148);
+    ctx.lineTo(24, -128);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Lantern room + warm inner light
+    ctx.fillStyle = 'rgba(247, 209, 122, 0.85)';
+    drawRoundedRect(ctx, -8, -122, 16, 22, 6);
+    ctx.fill();
+    ctx.strokeRect(-18, -128, 36, 30);
+
+    // Balcony
+    ctx.strokeRect(-28, -98, 56, 12);
+
+    // Tapered tower body with geometric bracing
+    ctx.beginPath();
+    ctx.moveTo(-22, -86);
+    ctx.lineTo(-36, 78);
+    ctx.lineTo(36, 78);
+    ctx.lineTo(22, -86);
+    ctx.closePath();
+    ctx.stroke();
+
+    for (const y of [-46, -4, 38]) {
+      const halfW = 24 + ((y + 86) / 164) * 11;
+      ctx.beginPath();
+      ctx.moveTo(-halfW, y);
+      ctx.lineTo(halfW, y);
+      ctx.stroke();
+    }
+
+    // Stone arch bridge base
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-112, 78);
+    ctx.lineTo(120, 78);
+    ctx.moveTo(-112, 92);
+    ctx.lineTo(120, 92);
+    ctx.moveTo(-124, 146);
+    ctx.lineTo(130, 146);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(4, 146, 46, Math.PI, 0, false);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(4, 146, 58, Math.PI, 0, false);
+    ctx.stroke();
+  } else if (topic === 'sea') {
+    // Maritime compass rose + calm horizon waves + empty wooden boat hull
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, -64, 82, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, -64, 68, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 8-point geometric compass star
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const len = i % 2 === 0 ? 78 : 52;
+      const side = i % 2 === 0 ? 11 : 7;
+      ctx.beginPath();
+      ctx.moveTo(0, -64);
+      ctx.lineTo(
+        Math.cos(angle - 0.25) * side,
+        -64 + Math.sin(angle - 0.25) * side
+      );
+      ctx.lineTo(Math.cos(angle) * len, -64 + Math.sin(angle) * len);
+      ctx.lineTo(
+        Math.cos(angle + 0.25) * side,
+        -64 + Math.sin(angle + 0.25) * side
+      );
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // Empty boat hull silhouette
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-78, 66);
+    ctx.quadraticCurveTo(0, 76, 78, 58);
+    ctx.lineTo(62, 92);
+    ctx.lineTo(-62, 92);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Calm geometric wave lines
+    ctx.lineWidth = 1.9;
+    for (let row = 0; row < 5; row++) {
+      const wy = 104 + row * 18;
+      const span = 108 - row * 14;
+      ctx.beginPath();
+      ctx.moveTo(-span, wy);
+      ctx.bezierCurveTo(-span * 0.45, wy - 10, span * 0.1, wy + 10, span, wy);
+      ctx.stroke();
+    }
+  } else if (topic === 'learning') {
+    // Open book + geometric constellation arcs & stars
+    ctx.lineWidth = 2.4;
+    // Left & right open pages
+    ctx.beginPath();
+    ctx.moveTo(0, 118);
+    ctx.lineTo(-108, 76);
+    ctx.lineTo(-68, 12);
+    ctx.lineTo(0, 48);
+    ctx.lineTo(68, 12);
+    ctx.lineTo(108, 76);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 48);
+    ctx.lineTo(0, 118);
+    ctx.moveTo(-104, 88);
+    ctx.lineTo(0, 130);
+    ctx.lineTo(104, 88);
+    ctx.stroke();
+
+    // Orbital arcs & constellation sparks rising above the pages
+    ctx.lineWidth = 1.8;
+    for (const r of [64, 96, 126]) {
+      ctx.beginPath();
+      ctx.arc(0, 26, r, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    }
+    const stars: Array<[number, number, number]> = [
+      [-44, -46, 3.5],
+      [6, -92, 4.5],
+      [52, -52, 3.5],
+      [-18, -124, 2.8],
+      [34, -112, 3],
+    ];
+    ctx.beginPath();
+    ctx.moveTo(-44, -46);
+    ctx.lineTo(6, -92);
+    ctx.lineTo(52, -52);
+    ctx.stroke();
+    ctx.fillStyle = CARD_GOLD;
+    for (const [sx, sy, sr] of stars) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (topic === 'tech') {
+    // Isometric architectural wireframe cube + circuit lines + drafting compass
+    ctx.lineWidth = 2.2;
+    const drawIsoBox = (ox: number, oy: number, s: number) => {
+      const dx = s * 0.866;
+      const dy = s * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - s);
+      ctx.lineTo(ox + dx, oy - dy);
+      ctx.lineTo(ox + dx, oy + dy);
+      ctx.lineTo(ox, oy + s);
+      ctx.lineTo(ox - dx, oy + dy);
+      ctx.lineTo(ox - dx, oy - dy);
+      ctx.closePath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox, oy + s);
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + dx, oy - dy);
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox - dx, oy - dy);
+      ctx.stroke();
+    };
+    drawIsoBox(-12, -22, 68);
+    drawIsoBox(22, 42, 44);
+
+    // Circuit traces & glowing nodes
+    ctx.lineWidth = 1.8;
+    const traces: Array<Array<[number, number]>> = [
+      [
+        [-12, -90],
+        [-12, -142],
+      ],
+      [
+        [24, -70],
+        [24, -122],
+        [62, -148],
+      ],
+      [
+        [-70, -56],
+        [-102, -74],
+        [-102, -118],
+      ],
+      [
+        [22, 86],
+        [22, 138],
+      ],
+    ];
+    ctx.fillStyle = CARD_GOLD;
+    for (const path of traces) {
+      ctx.beginPath();
+      path.forEach(([px, py], i) => {
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      const [ex, ey] = path[path.length - 1];
+      ctx.beginPath();
+      ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Minimalist drafting compass on bottom-left
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(-68, 66, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-72, 74);
+    ctx.lineTo(-92, 146);
+    ctx.moveTo(-64, 74);
+    ctx.lineTo(-44, 146);
+    ctx.moveTo(-88, 114);
+    ctx.lineTo(-48, 114);
+    ctx.stroke();
+  } else {
+    // Journey (default): Vintage brass lantern silhouette enclosing glowing flame + geometric mountain ridge
+    ctx.lineWidth = 2.8;
+    // Top ring & cap
+    ctx.beginPath();
+    ctx.arc(0, -158, 18, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-54, -120);
+    ctx.quadraticCurveTo(0, -146, 54, -120);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.strokeRect(-44, -120, 88, 32);
+
+    // Lantern glass chamber
+    ctx.beginPath();
+    ctx.moveTo(-48, -88);
+    ctx.bezierCurveTo(-78, -22, -74, 52, -46, 94);
+    ctx.lineTo(46, 94);
+    ctx.bezierCurveTo(74, 52, 78, -22, 48, -88);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Outer frame rails
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-44, -104);
+    ctx.bezierCurveTo(-102, -104, -102, 112, -56, 112);
+    ctx.moveTo(44, -104);
+    ctx.bezierCurveTo(102, -104, 102, 112, 56, 112);
+    ctx.stroke();
+
+    // Base pedestal
+    ctx.lineWidth = 2.8;
+    ctx.strokeRect(-58, 94, 116, 26);
+    ctx.beginPath();
+    ctx.moveTo(-74, 120);
+    ctx.lineTo(74, 120);
+    ctx.lineTo(84, 146);
+    ctx.lineTo(-84, 146);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Geometric mountain ridge inside chamber
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-46, 92);
+    ctx.lineTo(-10, 38);
+    ctx.lineTo(16, 58);
+    ctx.lineTo(52, 8);
+    ctx.lineTo(46, 92);
+    ctx.stroke();
+
+    // Glowing flame at heart of lantern
+    drawFlameMotif(ctx, 0, -4, 1.05);
+  }
+
+  ctx.restore();
 }
 
 /**
@@ -520,7 +885,8 @@ export async function generateShareCardCanvas(
   ctx.fillRect(0, 0, g.width, g.height);
 
   // 2. LEFT: Borderless blended golden line-art/silhouette mapped per topic
-  const bgImg = await loadTopicCardImage(payload);
+  const cardTopic = resolveShareCardTopic(payload);
+  const bgImg = await loadTopicCardImage(cardTopic);
   if (bgImg) {
     ctx.save();
     ctx.beginPath();
@@ -552,18 +918,15 @@ export async function generateShareCardCanvas(
     ctx.fillRect(0, g.height * 0.86, g.imageWidth, g.height * 0.14);
     ctx.restore();
   } else {
-    const fallbackGlow = ctx.createRadialGradient(
-      g.imageWidth * 0.45,
-      g.height * 0.5,
-      20,
-      g.imageWidth * 0.45,
-      g.height * 0.5,
-      g.imageWidth * 0.9
-    );
-    fallbackGlow.addColorStop(0, 'rgba(229, 169, 60, 0.24)');
-    fallbackGlow.addColorStop(1, 'rgba(22, 24, 29, 0)');
-    ctx.fillStyle = fallbackGlow;
-    ctx.fillRect(0, 0, g.imageWidth, g.height);
+    // Guaranteed direct-canvas golden line-art/silhouette fallback if image fails to load
+    drawCanvasTopicLineArtFallback(ctx, cardTopic, g.imageWidth, g.height);
+
+    const fadeStartX = Math.round(g.imageWidth * 0.68);
+    const rightFade = ctx.createLinearGradient(fadeStartX, 0, g.imageFadeEndX, 0);
+    rightFade.addColorStop(0, 'rgba(22, 24, 29, 0)');
+    rightFade.addColorStop(1, CARD_BG);
+    ctx.fillStyle = rightFade;
+    ctx.fillRect(fadeStartX, 0, g.imageWidth - fadeStartX, g.height);
   }
 
   // 3. RIGHT TOP: Brand lockup (flame motif + gold brand heading + motto)
