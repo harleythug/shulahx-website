@@ -22,7 +22,7 @@ import {
 import type { ShareItemPayload, ShareSection } from './shareText';
 
 export type ShareCardConceptId =
-  // Asset-backed (reuse the 7 existing card_art_*.jpg + procedural fallback)
+  // Core motifs
   | 'solidarity'
   | 'fairness'
   | 'leadership'
@@ -30,7 +30,7 @@ export type ShareCardConceptId =
   | 'tech'
   | 'sea'
   | 'journey'
-  // Procedural (deterministic faceless golden line-art)
+  // Additional procedural motifs (all deterministic faceless golden line-art)
   | 'persistence'
   | 'discipline'
   | 'patience'
@@ -308,17 +308,6 @@ export const CONCEPTS: readonly ConceptDef[] = [
     neighbors: ['fairness', 'transparency'],
   },
 ];
-
-/** Concept ids backed by a bundled card_art_*.jpg (reuse the existing 7 assets). */
-export const ASSET_BACKED_CONCEPTS: ReadonlySet<ShareCardConceptId> = new Set([
-  'solidarity',
-  'fairness',
-  'leadership',
-  'learning',
-  'tech',
-  'sea',
-  'journey',
-]);
 
 const NEUTRAL_CONCEPT: ShareCardConceptId = 'journey';
 
