@@ -229,7 +229,6 @@ export function buildFacebookShareCaption(payload: ShareItemPayload): string {
 export function buildFacebookSharerUrl(payload: ShareItemPayload): string {
   const params = new URLSearchParams({
     u: payload.url,
-    quote: buildFacebookShareCaption(payload),
   });
   return `https://www.facebook.com/sharer/sharer.php?${params.toString()}`;
 }
