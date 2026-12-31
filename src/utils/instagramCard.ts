@@ -6,6 +6,10 @@ import {
   type ShareConceptIndex,
 } from './shareConcepts';
 import { drawConceptAccent, drawProceduralConcept } from './conceptArt';
+import {
+  getCustomConceptArtwork,
+  type CustomConceptArtwork,
+} from './customConceptArt';
 import type { ShareItemPayload } from './shareText';
 import shareConceptsIndex from '../generated/shareConcepts.json';
 
@@ -23,9 +27,9 @@ const CARD_BG = '#16181D';
 const CARD_GOLD = '#E5A93C';
 const FONT_FAMILY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
 
-// All topic artwork (including the original 7 concepts) is now rendered
-// procedurally via src/utils/shareConcepts.ts (selectShareCardConcepts) and
-// src/utils/conceptArt.ts (drawProceduralConcept) — no bundled JPGs.
+// Concept artwork resolves via src/utils/shareConcepts.ts:
+// 1. Check concept-keyed custom artwork registry (src/utils/customConceptArt.ts).
+// 2. Automatically fall back to procedural golden line-art (src/utils/conceptArt.ts).
 
 function getCardFormat(variant: ShareCardVariant): ShareCardFormat {
   return variant === 'instagram' ? 'square' : 'landscape';
@@ -177,7 +181,103 @@ function drawFlameMotif(
   ctx.restore();
 }
 
-// Legacy image-loading + blended-JPG fallback removed: every concept now renders procedurally.
+function loadArtworkImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    // Only request anonymous CORS for true external origins; setting crossOrigin
+    // on same-origin local assets strips session cookies in authenticated previews.
+    if (/^https?:\/\//i.test(src) && typeof window !== 'undefined') {
+      try {
+        if (new URL(src).origin !== window.location.origin) {
+          img.crossOrigin = 'anonymous';
+        }
+      } catch {
+        // Ignore malformed URL check
+      }
+    }
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        resolve(img);
+      } else {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+/**
+ * Draws a curated dark-ground golden line-art/silhouette image seamlessly on the
+ * left artwork zone without any frame or border, using `lighten` blending by
+ * default so dark pixels dissolve cleanly into `CARD_BG`.
+ */
+function drawCustomConceptArtwork(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  artwork: CustomConceptArtwork,
+  zoneWidth: number,
+  zoneHeight: number
+): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, zoneWidth, zoneHeight);
+  ctx.clip();
+
+  const maxW = zoneWidth * (artwork.widthRatio ?? 0.94);
+  const maxH = zoneHeight * 0.88;
+  const scale = Math.min(
+    maxW / Math.max(1, img.naturalWidth),
+    maxH / Math.max(1, img.naturalHeight)
+  );
+  const drawW = Math.round(img.naturalWidth * scale);
+  const drawH = Math.round(img.naturalHeight * scale);
+  const drawX = Math.round((zoneWidth - drawW) * 0.36);
+  const drawY = Math.round((zoneHeight - drawH) * 0.5);
+
+  // Subtle warm ambient backdrop behind the emblem, matching procedural concepts.
+  const cx = drawX + drawW * 0.5;
+  const cy = drawY + drawH * 0.45;
+  const ambient = ctx.createRadialGradient(
+    cx,
+    cy,
+    Math.min(drawW, drawH) * 0.08,
+    cx,
+    cy,
+    Math.max(drawW, drawH) * 0.62
+  );
+  ambient.addColorStop(0, 'rgba(229, 169, 60, 0.16)');
+  ambient.addColorStop(0.6, 'rgba(229, 169, 60, 0.04)');
+  ambient.addColorStop(1, 'rgba(22, 24, 29, 0)');
+  ctx.fillStyle = ambient;
+  ctx.fillRect(0, 0, zoneWidth, zoneHeight);
+
+  // Seamless borderless blend over CARD_BG.
+  ctx.globalCompositeOperation = artwork.blendMode ?? 'lighten';
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Soft top/bottom edge feather in case an asset approaches the top or bottom edge.
+  const edgeFeather = Math.max(24, Math.round(zoneHeight * 0.08));
+  const topFade = ctx.createLinearGradient(0, 0, 0, edgeFeather);
+  topFade.addColorStop(0, CARD_BG);
+  topFade.addColorStop(1, 'rgba(22, 24, 29, 0)');
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, 0, zoneWidth, edgeFeather);
+
+  const bottomFade = ctx.createLinearGradient(
+    0,
+    zoneHeight - edgeFeather,
+    0,
+    zoneHeight
+  );
+  bottomFade.addColorStop(0, 'rgba(22, 24, 29, 0)');
+  bottomFade.addColorStop(1, CARD_BG);
+  ctx.fillStyle = bottomFade;
+  ctx.fillRect(0, zoneHeight - edgeFeather, zoneWidth, edgeFeather);
+
+  ctx.restore();
+}
 
 function wrapFixedWidthRtlLines(
   ctx: CanvasRenderingContext2D,
@@ -348,15 +448,32 @@ export async function generateShareCardCanvas(
   ctx.fillStyle = CARD_BG;
   ctx.fillRect(0, 0, g.width, g.height);
 
-  // 2. LEFT: Procedural faceless golden line-art/silhouette, mapped per concept.
+  // 2. LEFT: Custom concept artwork (if registered & loaded) with automatic
+  //    fallback to procedural faceless golden line-art.
   const selection = selectShareCardConcepts(payload, SHARE_CONCEPTS_INDEX);
   const primaryConcept: ShareCardConceptId = selection.neutral
     ? 'journey'
     : selection.primary;
-  drawProceduralConcept(ctx, primaryConcept, g.imageWidth, g.height);
+
+  const customArtwork = getCustomConceptArtwork(primaryConcept);
+  const customImage = customArtwork
+    ? await loadArtworkImage(customArtwork.src)
+    : null;
+
+  if (customArtwork && customImage) {
+    drawCustomConceptArtwork(
+      ctx,
+      customImage,
+      customArtwork,
+      g.imageWidth,
+      g.height
+    );
+  } else {
+    drawProceduralConcept(ctx, primaryConcept, g.imageWidth, g.height);
+  }
 
   // Seamless borderless horizontal feather into solid CARD_BG before the QR quiet margin.
-  const fadeStartX = Math.round(g.imageWidth * 0.68);
+  const fadeStartX = Math.round(g.imageWidth * 0.72);
   const rightFade = ctx.createLinearGradient(fadeStartX, 0, g.imageFadeEndX, 0);
   rightFade.addColorStop(0, 'rgba(22, 24, 29, 0)');
   rightFade.addColorStop(1, CARD_BG);
