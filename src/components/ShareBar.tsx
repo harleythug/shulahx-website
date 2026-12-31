@@ -9,11 +9,14 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import {
   downloadFacebookCard,
   downloadInstagramCard,
+  downloadLinkedInCard,
 } from '../utils/instagramCard';
 import {
   buildFacebookShareCaption,
   buildFacebookSharerUrl,
   buildInstagramCaption,
+  buildLinkedInShareCaption,
+  buildLinkedInSharerUrl,
   buildXIntentUrl,
   buildXShareText,
   type ShareItemPayload,
@@ -47,9 +50,9 @@ export function ShareBar({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusTone, setStatusTone] = useState<'success' | 'warning'>('success');
   const [fallbackCopyText, setFallbackCopyText] = useState<string | null>(null);
-  const [busyCard, setBusyCard] = useState<'instagram' | 'facebook' | null>(
-    null
-  );
+  const [busyCard, setBusyCard] = useState<
+    'instagram' | 'facebook' | 'linkedin' | null
+  >(null);
   const timerRef = useRef<number | null>(null);
 
   const canonicalUrl = buildCanonicalUrl(path);
@@ -66,6 +69,7 @@ export function ShareBar({
 
   const xIntentUrl = buildXIntentUrl(payload);
   const facebookSharerUrl = buildFacebookSharerUrl(payload);
+  const linkedInSharerUrl = buildLinkedInSharerUrl(payload);
 
   const showTemporaryStatus = (
     message: string,
@@ -184,9 +188,55 @@ export function ShareBar({
     );
   };
 
+  const handleLinkedInShareClick = () => {
+    const caption = buildLinkedInShareCaption(payload);
+    // Start clipboard copy synchronously during the click gesture before the new tab takes focus
+    const copyPromise = copyTextToClipboard(caption);
+
+    const downloadPromise =
+      busyCard !== null
+        ? Promise.resolve(false)
+        : (() => {
+            setBusyCard('linkedin');
+            return downloadLinkedInCard(payload).finally(() => {
+              setBusyCard(null);
+            });
+          })();
+
+    void Promise.all([copyPromise, downloadPromise]).then(
+      ([copied, downloaded]) => {
+        if (copied && downloaded) {
+          setFallbackCopyText(null);
+          showTemporaryStatus(
+            'تم نسخ النص وتنزيل البطاقة — ألصق النص وأرفق الصورة يدوياً داخل لينكدإن',
+            { tone: 'success', durationMs: 6000 }
+          );
+        } else if (!copied && downloaded) {
+          setFallbackCopyText(caption);
+          showTemporaryStatus(
+            'تم تنزيل البطاقة (1200×630) وتعذّر النسخ التلقائي — انسخ النص أدناه وأرفق الصورة يدوياً داخل لينكدإن',
+            { tone: 'warning', durationMs: 7500 }
+          );
+        } else if (copied && !downloaded) {
+          setFallbackCopyText(null);
+          showTemporaryStatus(
+            'تم نسخ النص والهاشتاقات — تعذّر تنزيل البطاقة (1200×630) تلقائياً، أعد المحاولة',
+            { tone: 'warning', durationMs: 6000 }
+          );
+        } else {
+          setFallbackCopyText(caption);
+          showTemporaryStatus(
+            'تعذّر النسخ التلقائي وتنزيل البطاقة — انسخ النص أدناه يدوياً',
+            { tone: 'warning', durationMs: 7000 }
+          );
+        }
+      }
+    );
+  };
+
   const baseButtonClass = compact
     ? 'inline-flex flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:text-[#E5A93C] rounded-md transition-colors min-w-0 whitespace-nowrap cursor-pointer'
-    : 'inline-flex flex-1 items-center justify-center gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:text-[#E5A93C] rounded-lg transition-colors min-w-0 whitespace-nowrap cursor-pointer';
+    : 'inline-flex flex-1 items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-[13px] font-medium text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:text-[#E5A93C] rounded-lg transition-colors min-w-0 whitespace-nowrap cursor-pointer';
 
   return (
     <div
@@ -201,8 +251,8 @@ export function ShareBar({
       <div
         className={
           compact
-            ? 'flex flex-wrap items-center gap-1.5 w-full'
-            : 'w-full flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 min-w-0'
+            ? 'grid grid-cols-2 gap-1.5 w-full'
+            : 'w-full grid grid-cols-2 md:grid-cols-4 gap-2 min-w-0'
         }
       >
         <a
@@ -257,6 +307,27 @@ export function ShareBar({
             {busyCard === 'instagram' ? 'جاري التجهيز...' : 'مشاركة إنستغرام'}
           </span>
         </button>
+
+        <a
+          href={linkedInSharerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={handleLinkedInShareClick}
+          className={`${baseButtonClass} ${busyCard === 'linkedin' ? 'opacity-70' : ''}`}
+          title="مشاركة لينكدإن — نسخ النص وتنزيل البطاقة (1200×630)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-3.5 h-3.5 text-[#E5A93C] shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.45 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.03 13.05 12.7 13.15 12.46C13.42 11.79 14.03 11.1 15.07 11.1C16.41 11.1 17.06 12.12 17.06 13.62V19.5H20.44V13.02Z" />
+          </svg>
+          <span className="truncate">
+            {busyCard === 'linkedin' ? 'جاري التجهيز...' : 'مشاركة لينكدإن'}
+          </span>
+        </a>
       </div>
 
       {statusMessage && (

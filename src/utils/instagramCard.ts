@@ -2,12 +2,127 @@ import QRCode from 'qrcode';
 import { SITE_INFO } from '../siteConfig';
 import { type ShareItemPayload } from './shareText';
 
-export type ShareCardVariant = 'instagram' | 'facebook';
+export type ShareCardVariant = 'instagram' | 'facebook' | 'linkedin' | 'x';
+type ShareCardFormat = 'square' | 'landscape';
+export type ShareCardTopic =
+  | 'leadership'
+  | 'learning'
+  | 'tech'
+  | 'sea'
+  | 'journey';
 
 const CARD_BG = '#16181D';
 const CARD_GOLD = '#E5A93C';
-const FALLBACK_WARM_FLAME_IMAGE = '/hero-lantern.jpg';
 const FONT_FAMILY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
+
+/**
+ * Unified golden line-art/silhouette artwork library across all social channels.
+ * Strictly zero faces, zero living-being details, and zero Sharia-conflicting elements.
+ */
+export const TOPIC_CARD_ARTWORK: Record<ShareCardTopic, string> = {
+  leadership: '/src/assets/images/card_art_leadership_1798731443046.jpg',
+  learning: '/src/assets/images/card_art_learning_1798731439854.jpg',
+  tech: '/src/assets/images/card_art_tech_1798731444289.jpg',
+  sea: '/src/assets/images/card_art_sea_1798731444401.jpg',
+  journey: '/src/assets/images/card_art_journey_1798731445800.jpg',
+};
+
+const TOPIC_MATCH_RULES: Array<{ topic: ShareCardTopic; keywords: string[] }> = [
+  {
+    topic: 'sea',
+    keywords: [
+      'بحر',
+      'صيد',
+      'مِحداق',
+      'محداق',
+      'الساحل',
+      'الخليج',
+      'قارب',
+      'الإبحار',
+      'sea-fishing',
+      'mihdaq',
+    ],
+  },
+  {
+    topic: 'leadership',
+    keywords: [
+      'قياد',
+      'أزم',
+      'تشابمان',
+      'العبء',
+      'فريق',
+      'الولاء',
+      'التعثّر',
+      'بوصلة',
+      'chapman',
+    ],
+  },
+  {
+    topic: 'learning',
+    keywords: [
+      'فضول',
+      'غيتس',
+      'تعلم',
+      'المعرفي',
+      'قراءة',
+      'تأمل',
+      'تنظيم',
+      'bill-gates',
+      'curiosity',
+    ],
+  },
+  {
+    topic: 'tech',
+    keywords: [
+      'تطبيق',
+      'برمج',
+      'مشروع',
+      'نموذج',
+      'بوابة',
+      'متاجر',
+      'مشاريع',
+      'نماء',
+      'عمل حر',
+      'مستقل',
+      'first-app',
+    ],
+  },
+];
+
+export function resolveShareCardTopic(
+  payload: ShareItemPayload
+): ShareCardTopic {
+  const haystack = [
+    payload.fileSlug ?? '',
+    payload.category ?? '',
+    ...(payload.tags ?? []),
+    payload.title,
+    payload.excerpt,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  for (const rule of TOPIC_MATCH_RULES) {
+    if (rule.keywords.some((kw) => haystack.includes(kw.toLowerCase()))) {
+      return rule.topic;
+    }
+  }
+
+  if (payload.section === 'projects') {
+    return 'tech';
+  }
+
+  return 'journey';
+}
+
+export function resolveShareCardArtwork(payload: ShareItemPayload): string {
+  const topic = resolveShareCardTopic(payload);
+  return TOPIC_CARD_ARTWORK[topic];
+}
+
+function getCardFormat(variant: ShareCardVariant): ShareCardFormat {
+  return variant === 'instagram' ? 'square' : 'landscape';
+}
 
 interface CardGeometry {
   width: number;
@@ -37,8 +152,8 @@ interface CardGeometry {
   summaryLineHeight: number;
 }
 
-const CARD_GEOMETRY: Record<ShareCardVariant, CardGeometry> = {
-  instagram: {
+const CARD_GEOMETRY: Record<ShareCardFormat, CardGeometry> = {
+  square: {
     width: 1080,
     height: 1080,
     imageWidth: 344,
@@ -60,7 +175,7 @@ const CARD_GEOMETRY: Record<ShareCardVariant, CardGeometry> = {
     summaryFontSize: 30,
     summaryLineHeight: 52,
   },
-  facebook: {
+  landscape: {
     width: 1200,
     height: 630,
     imageWidth: 416,
@@ -165,41 +280,74 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-async function loadCardBackgroundImage(
-  preferredSrc?: string
+async function loadTopicCardImage(
+  payload: ShareItemPayload
 ): Promise<HTMLImageElement | null> {
-  if (preferredSrc && preferredSrc.trim()) {
-    const dedicated = await loadImage(preferredSrc);
-    if (dedicated) return dedicated;
+  const topicArtworkSrc = resolveShareCardArtwork(payload);
+  const dedicated = await loadImage(topicArtworkSrc);
+  if (dedicated) return dedicated;
+  if (topicArtworkSrc !== TOPIC_CARD_ARTWORK.journey) {
+    return loadImage(TOPIC_CARD_ARTWORK.journey);
   }
-  return loadImage(FALLBACK_WARM_FLAME_IMAGE);
+  return null;
 }
 
-function drawCoverImage(
+/**
+ * Draws the portrait golden line-art asset cleanly inside the left artwork zone
+ * without cropping off the silhouette on tall square cards, and feathers top/bottom
+ * edges into solid CARD_BG so it blends borderlessly.
+ */
+function drawBlendedLineArtImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
-  dx: number,
-  dy: number,
-  dw: number,
-  dh: number
+  zoneWidth: number,
+  zoneHeight: number
 ) {
   const imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
-  const boxRatio = dw / Math.max(1, dh);
-  let sx = 0;
-  let sy = 0;
-  let sw = img.naturalWidth;
-  let sh = img.naturalHeight;
+  const boxRatio = zoneWidth / Math.max(1, zoneHeight);
 
-  if (imgRatio > boxRatio) {
-    sw = img.naturalHeight * boxRatio;
-    // Favor the right/lantern focal point on wide images like hero-lantern.jpg
-    sx = (img.naturalWidth - sw) * 0.72;
+  if (imgRatio > boxRatio * 1.15) {
+    // Tall slot (e.g. 1080x1080 left zone): fit width so the full golden line-art stays intact
+    const drawW = zoneWidth;
+    const drawH = Math.round(drawW / imgRatio);
+    const drawY = Math.round((zoneHeight - drawH) * 0.5);
+    ctx.drawImage(img, 0, drawY, drawW, drawH);
+
+    // Seamless vertical feather at the image's top and bottom edges into solid CARD_BG
+    const feather = Math.round(drawH * 0.16);
+    const topFade = ctx.createLinearGradient(0, drawY, 0, drawY + feather);
+    topFade.addColorStop(0, CARD_BG);
+    topFade.addColorStop(1, 'rgba(22, 24, 29, 0)');
+    ctx.fillStyle = topFade;
+    ctx.fillRect(0, drawY - 2, zoneWidth, feather + 4);
+
+    const bottomFade = ctx.createLinearGradient(
+      0,
+      drawY + drawH - feather,
+      0,
+      drawY + drawH
+    );
+    bottomFade.addColorStop(0, 'rgba(22, 24, 29, 0)');
+    bottomFade.addColorStop(1, CARD_BG);
+    ctx.fillStyle = bottomFade;
+    ctx.fillRect(0, drawY + drawH - feather - 2, zoneWidth, feather + 4);
   } else {
-    sh = img.naturalWidth / boxRatio;
-    sy = (img.naturalHeight - sh) * 0.45;
-  }
+    // Landscape card left zone (416x630 matches 2:3 almost 1:1): centered cover
+    let sx = 0;
+    let sy = 0;
+    let sw = img.naturalWidth;
+    let sh = img.naturalHeight;
 
-  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    if (imgRatio > boxRatio) {
+      sw = img.naturalHeight * boxRatio;
+      sx = (img.naturalWidth - sw) * 0.5;
+    } else {
+      sh = img.naturalWidth / boxRatio;
+      sy = (img.naturalHeight - sh) * 0.5;
+    }
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, zoneWidth, zoneHeight);
+  }
 }
 
 function wrapFixedWidthRtlLines(
@@ -357,7 +505,7 @@ export async function generateShareCardCanvas(
     }
   }
 
-  const g = CARD_GEOMETRY[variant];
+  const g = CARD_GEOMETRY[getCardFormat(variant)];
   const canvas = document.createElement('canvas');
   canvas.width = g.width;
   canvas.height = g.height;
@@ -371,17 +519,17 @@ export async function generateShareCardCanvas(
   ctx.fillStyle = CARD_BG;
   ctx.fillRect(0, 0, g.width, g.height);
 
-  // 2. LEFT: Borderless blended image smoothly fading rightward into solid CARD_BG
-  const bgImg = await loadCardBackgroundImage(payload.imageUrl);
+  // 2. LEFT: Borderless blended golden line-art/silhouette mapped per topic
+  const bgImg = await loadTopicCardImage(payload);
   if (bgImg) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, g.imageWidth, g.height);
     ctx.clip();
-    drawCoverImage(ctx, bgImg, 0, 0, g.imageWidth, g.height);
+    drawBlendedLineArtImage(ctx, bgImg, g.imageWidth, g.height);
 
     // Seamless borderless horizontal feather into solid CARD_BG well before the QR quiet margin
-    const fadeStartX = Math.round(g.imageWidth * 0.42);
+    const fadeStartX = Math.round(g.imageWidth * 0.62);
     const rightFade = ctx.createLinearGradient(fadeStartX, 0, g.imageFadeEndX, 0);
     rightFade.addColorStop(0, 'rgba(22, 24, 29, 0)');
     rightFade.addColorStop(0.55, 'rgba(22, 24, 29, 0.65)');
@@ -391,17 +539,17 @@ export async function generateShareCardCanvas(
     ctx.fillRect(fadeStartX, 0, g.imageWidth - fadeStartX, g.height);
 
     // Gentle top/bottom vignette to blend edges naturally
-    const topSoft = ctx.createLinearGradient(0, 0, 0, g.height * 0.16);
-    topSoft.addColorStop(0, 'rgba(22, 24, 29, 0.42)');
+    const topSoft = ctx.createLinearGradient(0, 0, 0, g.height * 0.14);
+    topSoft.addColorStop(0, 'rgba(22, 24, 29, 0.48)');
     topSoft.addColorStop(1, 'rgba(22, 24, 29, 0)');
     ctx.fillStyle = topSoft;
-    ctx.fillRect(0, 0, g.imageWidth, g.height * 0.16);
+    ctx.fillRect(0, 0, g.imageWidth, g.height * 0.14);
 
-    const bottomSoft = ctx.createLinearGradient(0, g.height * 0.84, 0, g.height);
+    const bottomSoft = ctx.createLinearGradient(0, g.height * 0.86, 0, g.height);
     bottomSoft.addColorStop(0, 'rgba(22, 24, 29, 0)');
-    bottomSoft.addColorStop(1, 'rgba(22, 24, 29, 0.5)');
+    bottomSoft.addColorStop(1, 'rgba(22, 24, 29, 0.52)');
     ctx.fillStyle = bottomSoft;
-    ctx.fillRect(0, g.height * 0.84, g.imageWidth, g.height * 0.16);
+    ctx.fillRect(0, g.height * 0.86, g.imageWidth, g.height * 0.14);
     ctx.restore();
   } else {
     const fallbackGlow = ctx.createRadialGradient(
@@ -559,18 +707,32 @@ function buildSafeFilename(slug: string | undefined, suffix: string): string {
   return `shulahx-${safeSlug || 'card'}-${suffix}.png`;
 }
 
+/** Unified on-demand share card PNG download for any social channel */
+export async function downloadShareCard(
+  payload: ShareItemPayload,
+  variant: ShareCardVariant
+): Promise<boolean> {
+  const canvas = await generateShareCardCanvas(payload, variant);
+  return downloadCanvasPng(canvas, buildSafeFilename(payload.fileSlug, variant));
+}
+
 /** On-demand 1080x1080 Instagram card PNG download */
 export async function downloadInstagramCard(
   payload: ShareItemPayload
 ): Promise<boolean> {
-  const canvas = await generateShareCardCanvas(payload, 'instagram');
-  return downloadCanvasPng(canvas, buildSafeFilename(payload.fileSlug, 'instagram'));
+  return downloadShareCard(payload, 'instagram');
 }
 
 /** On-demand 1200x630 Facebook card PNG download */
 export async function downloadFacebookCard(
   payload: ShareItemPayload
 ): Promise<boolean> {
-  const canvas = await generateShareCardCanvas(payload, 'facebook');
-  return downloadCanvasPng(canvas, buildSafeFilename(payload.fileSlug, 'facebook'));
+  return downloadShareCard(payload, 'facebook');
+}
+
+/** On-demand 1200x630 LinkedIn card PNG download */
+export async function downloadLinkedInCard(
+  payload: ShareItemPayload
+): Promise<boolean> {
+  return downloadShareCard(payload, 'linkedin');
 }

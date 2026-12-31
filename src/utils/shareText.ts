@@ -233,6 +233,16 @@ export function buildFacebookSharerUrl(payload: ShareItemPayload): string {
   return `https://www.facebook.com/sharer/sharer.php?${params.toString()}`;
 }
 
+export function buildLinkedInShareCaption(payload: ShareItemPayload): string {
+  return buildFacebookShareCaption(payload);
+}
+
+export function buildLinkedInSharerUrl(payload: ShareItemPayload): string {
+  return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+    payload.url
+  )}`;
+}
+
 export function buildInstagramCaption(payload: ShareItemPayload): string {
   const meta = SECTION_SHARE_META[payload.section];
   const hashtags = buildTopicHashtags(payload).join(' ');
