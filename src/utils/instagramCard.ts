@@ -1,8 +1,88 @@
+import QRCode from 'qrcode';
 import { SITE_INFO } from '../siteConfig';
-import { SECTION_SHARE_META, type ShareItemPayload } from './shareText';
+import { type ShareItemPayload } from './shareText';
 
-const CARD_SIZE = 1080;
+export type ShareCardVariant = 'instagram' | 'facebook';
+
+const CARD_BG = '#16181D';
+const CARD_GOLD = '#E5A93C';
+const FALLBACK_WARM_FLAME_IMAGE = '/hero-lantern.jpg';
 const FONT_FAMILY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
+
+interface CardGeometry {
+  width: number;
+  height: number;
+  /** Width of the borderless blended image zone on the left */
+  imageWidth: number;
+  /** X coordinate where the image has fully blended to solid CARD_BG */
+  imageFadeEndX: number;
+  padRight: number;
+  brandTopY: number;
+  brandScale: number;
+  /** Center QR code (left of text, right of image) */
+  qrX: number;
+  qrY: number;
+  qrSize: number;
+  /** Horizontal gap between QR right edge and summary lines beside QR */
+  qrTextGap: number;
+  /** Vertical quiet margin above QR before text narrows */
+  qrTopQuietGap: number;
+  titleStartY: number;
+  titleFontSize: number;
+  titleSmallFontSize: number;
+  titleLineHeight: number;
+  dividerGap: number;
+  summaryAfterDividerGap: number;
+  summaryFontSize: number;
+  summaryLineHeight: number;
+}
+
+const CARD_GEOMETRY: Record<ShareCardVariant, CardGeometry> = {
+  instagram: {
+    width: 1080,
+    height: 1080,
+    imageWidth: 344,
+    imageFadeEndX: 336,
+    padRight: 60,
+    brandTopY: 88,
+    brandScale: 1,
+    qrX: 368,
+    qrY: 700,
+    qrSize: 212,
+    qrTextGap: 36,
+    qrTopQuietGap: 24,
+    titleStartY: 256,
+    titleFontSize: 50,
+    titleSmallFontSize: 43,
+    titleLineHeight: 72,
+    dividerGap: 18,
+    summaryAfterDividerGap: 30,
+    summaryFontSize: 30,
+    summaryLineHeight: 52,
+  },
+  facebook: {
+    width: 1200,
+    height: 630,
+    imageWidth: 416,
+    imageFadeEndX: 404,
+    padRight: 56,
+    brandTopY: 44,
+    brandScale: 0.8,
+    qrX: 434,
+    qrY: 388,
+    qrSize: 188,
+    qrTextGap: 36,
+    qrTopQuietGap: 20,
+    titleStartY: 146,
+    titleFontSize: 42,
+    titleSmallFontSize: 36,
+    titleLineHeight: 58,
+    dividerGap: 12,
+    summaryAfterDividerGap: 22,
+    summaryFontSize: 25,
+    summaryLineHeight: 42,
+  },
+};
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -35,57 +115,101 @@ function drawFlameMotif(
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
 
-  // Soft warm glow behind flame
-  const glow = ctx.createRadialGradient(0, 4, 4, 0, 4, 52);
-  glow.addColorStop(0, 'rgba(229, 169, 60, 0.34)');
+  const glow = ctx.createRadialGradient(0, 4, 2, 0, 4, 38);
+  glow.addColorStop(0, 'rgba(229, 169, 60, 0.36)');
   glow.addColorStop(1, 'rgba(229, 169, 60, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(0, 4, 52, 0, Math.PI * 2);
+  ctx.arc(0, 4, 38, 0, Math.PI * 2);
   ctx.fill();
 
-  // Outer gold flame
-  const outerGrad = ctx.createLinearGradient(0, -34, 0, 32);
+  const outerGrad = ctx.createLinearGradient(0, -26, 0, 26);
   outerGrad.addColorStop(0, '#F7D17A');
-  outerGrad.addColorStop(0.55, '#E5A93C');
+  outerGrad.addColorStop(0.55, CARD_GOLD);
   outerGrad.addColorStop(1, '#B87A18');
   ctx.fillStyle = outerGrad;
   ctx.beginPath();
-  ctx.moveTo(0, -34);
-  ctx.bezierCurveTo(18, -14, 28, 2, 24, 18);
-  ctx.bezierCurveTo(21, 29, 11, 34, 0, 34);
-  ctx.bezierCurveTo(-11, 34, -21, 29, -24, 18);
-  ctx.bezierCurveTo(-28, 2, -16, -12, -4, -24);
-  ctx.bezierCurveTo(-3, -17, -6, -11, -1, -8);
-  ctx.bezierCurveTo(-2, -18, -2, -26, 0, -34);
+  ctx.moveTo(0, -26);
+  ctx.bezierCurveTo(14, -10, 22, 2, 18, 14);
+  ctx.bezierCurveTo(16, 22, 8, 26, 0, 26);
+  ctx.bezierCurveTo(-8, 26, -16, 22, -18, 14);
+  ctx.bezierCurveTo(-22, 2, -12, -9, -3, -18);
+  ctx.bezierCurveTo(-2, -13, -5, -8, -1, -6);
+  ctx.bezierCurveTo(-2, -14, -2, -20, 0, -26);
   ctx.closePath();
   ctx.fill();
 
-  // Inner bright core
-  const innerGrad = ctx.createLinearGradient(0, -8, 0, 26);
+  const innerGrad = ctx.createLinearGradient(0, -5, 0, 20);
   innerGrad.addColorStop(0, '#FFF5D6');
   innerGrad.addColorStop(1, '#F3C15A');
   ctx.fillStyle = innerGrad;
   ctx.beginPath();
-  ctx.moveTo(0, -6);
-  ctx.bezierCurveTo(10, 4, 13, 14, 10, 21);
-  ctx.bezierCurveTo(8, 26, 4, 28, 0, 28);
-  ctx.bezierCurveTo(-4, 28, -8, 26, -10, 21);
-  ctx.bezierCurveTo(-13, 14, -10, 4, 0, -6);
+  ctx.moveTo(0, -5);
+  ctx.bezierCurveTo(8, 3, 10, 11, 8, 16);
+  ctx.bezierCurveTo(6, 20, 3, 21, 0, 21);
+  ctx.bezierCurveTo(-3, 21, -6, 20, -8, 16);
+  ctx.bezierCurveTo(-10, 11, -8, 3, 0, -5);
   ctx.closePath();
   ctx.fill();
 
   ctx.restore();
 }
 
-function wrapRtlLines(
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function loadCardBackgroundImage(
+  preferredSrc?: string
+): Promise<HTMLImageElement | null> {
+  if (preferredSrc && preferredSrc.trim()) {
+    const dedicated = await loadImage(preferredSrc);
+    if (dedicated) return dedicated;
+  }
+  return loadImage(FALLBACK_WARM_FLAME_IMAGE);
+}
+
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  const imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+  const boxRatio = dw / Math.max(1, dh);
+  let sx = 0;
+  let sy = 0;
+  let sw = img.naturalWidth;
+  let sh = img.naturalHeight;
+
+  if (imgRatio > boxRatio) {
+    sw = img.naturalHeight * boxRatio;
+    // Favor the right/lantern focal point on wide images like hero-lantern.jpg
+    sx = (img.naturalWidth - sw) * 0.72;
+  } else {
+    sh = img.naturalWidth / boxRatio;
+    sy = (img.naturalHeight - sh) * 0.45;
+  }
+
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+function wrapFixedWidthRtlLines(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
   maxLines: number
 ): string[] {
   const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-  if (words.length === 0) return [];
+  if (words.length === 0 || maxLines <= 0) return [];
 
   const lines: string[] = [];
   let current = '';
@@ -109,9 +233,7 @@ function wrapRtlLines(
         ) {
           clipped = clipped.slice(0, -1).trimEnd();
         }
-        lines.push(
-          clipped.length < remaining.length ? `${clipped}…` : clipped
-        );
+        lines.push(clipped.length < remaining.length ? `${clipped}…` : clipped);
         return lines;
       }
     }
@@ -124,196 +246,272 @@ function wrapRtlLines(
   return lines;
 }
 
-export async function generateInstagramCardCanvas(
-  payload: ShareItemPayload
+/**
+ * Wraps summary lines starting below the title:
+ * - Above the QR: extends across to the image edge above the QR.
+ * - Beside the QR: narrows cleanly to flow right of the QR downward to its bottom edge.
+ */
+function wrapSummaryAroundQr(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  startY: number,
+  lineHeight: number,
+  fullWidth: number,
+  narrowWidth: number,
+  qrTopBoundaryY: number,
+  qrBottomY: number
+): Array<{ text: string; y: number }> {
+  const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (words.length === 0) return [];
+
+  const placed: Array<{ text: string; y: number }> = [];
+  let wordIndex = 0;
+  let cursorY = startY;
+
+  while (wordIndex < words.length && cursorY + lineHeight <= qrBottomY + 6) {
+    const isBesideQr = cursorY + lineHeight > qrTopBoundaryY;
+    const maxWidth = isBesideQr ? narrowWidth : fullWidth;
+    const isLastPossibleLine = cursorY + lineHeight * 2 > qrBottomY + 6;
+
+    if (isLastPossibleLine) {
+      const remaining = words.slice(wordIndex).join(' ');
+      if (ctx.measureText(remaining).width <= maxWidth) {
+        placed.push({ text: remaining, y: cursorY });
+      } else {
+        let clipped = remaining;
+        while (
+          clipped.length > 1 &&
+          ctx.measureText(`${clipped}…`).width > maxWidth
+        ) {
+          clipped = clipped.slice(0, -1).trimEnd();
+        }
+        placed.push({ text: `${clipped}…`, y: cursorY });
+      }
+      break;
+    }
+
+    let line = '';
+    while (wordIndex < words.length) {
+      const candidate = line ? `${line} ${words[wordIndex]}` : words[wordIndex];
+      if (ctx.measureText(candidate).width <= maxWidth || !line) {
+        line = candidate;
+        wordIndex++;
+      } else {
+        break;
+      }
+    }
+
+    placed.push({ text: line, y: cursorY });
+    cursorY += lineHeight;
+  }
+
+  return placed;
+}
+
+/**
+ * Level 1 QR styling:
+ * - Real programmatic QR encoding the exact live URL via `qrcode`.
+ * - Foreground matches the card's gold heading color (CARD_GOLD).
+ * - Background is completely transparent directly on the dark card background (NO white box).
+ * - Clean dark quiet margin preserved around all sides; zero helper text or duplicate footer URL.
+ */
+function drawLevel1GoldQrCode(
+  ctx: CanvasRenderingContext2D,
+  url: string,
+  x: number,
+  y: number,
+  size: number
+) {
+  const qr = QRCode.create(url, { errorCorrectionLevel: 'M' });
+  const moduleCount = qr.modules.size;
+  const cellSize = size / moduleCount;
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = CARD_GOLD;
+
+  for (let row = 0; row < moduleCount; row++) {
+    for (let col = 0; col < moduleCount; col++) {
+      if (qr.modules.get(row, col)) {
+        const mx = Math.round(x + col * cellSize);
+        const my = Math.round(y + row * cellSize);
+        const nextX = Math.round(x + (col + 1) * cellSize);
+        const nextY = Math.round(y + (row + 1) * cellSize);
+        ctx.fillRect(mx, my, Math.max(1, nextX - mx), Math.max(1, nextY - my));
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+export async function generateShareCardCanvas(
+  payload: ShareItemPayload,
+  variant: ShareCardVariant
 ): Promise<HTMLCanvasElement> {
   if (typeof document !== 'undefined' && 'fonts' in document) {
     try {
       await document.fonts.ready;
     } catch {
-      // Proceed with fallback system Arabic font
+      // Proceed with fallback Arabic system font
     }
   }
 
+  const g = CARD_GEOMETRY[variant];
   const canvas = document.createElement('canvas');
-  canvas.width = CARD_SIZE;
-  canvas.height = CARD_SIZE;
+  canvas.width = g.width;
+  canvas.height = g.height;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     throw new Error('Canvas 2D context unavailable');
   }
 
-  const meta = SECTION_SHARE_META[payload.section];
+  // 1. Base solid dark background
+  ctx.fillStyle = CARD_BG;
+  ctx.fillRect(0, 0, g.width, g.height);
 
-  // 1. Dark editorial background gradient
-  const bgGrad = ctx.createLinearGradient(0, 0, CARD_SIZE, CARD_SIZE);
-  bgGrad.addColorStop(0, '#16181D');
-  bgGrad.addColorStop(0.55, '#1B1F27');
-  bgGrad.addColorStop(1, '#121419');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, CARD_SIZE, CARD_SIZE);
+  // 2. LEFT: Borderless blended image smoothly fading rightward into solid CARD_BG
+  const bgImg = await loadCardBackgroundImage(payload.imageUrl);
+  if (bgImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, g.imageWidth, g.height);
+    ctx.clip();
+    drawCoverImage(ctx, bgImg, 0, 0, g.imageWidth, g.height);
 
-  // Subtle ambient gold radial glow in upper-right
-  const ambientGlow = ctx.createRadialGradient(840, 210, 20, 840, 210, 520);
-  ambientGlow.addColorStop(0, 'rgba(229, 169, 60, 0.14)');
-  ambientGlow.addColorStop(0.55, 'rgba(229, 169, 60, 0.04)');
-  ambientGlow.addColorStop(1, 'rgba(229, 169, 60, 0)');
-  ctx.fillStyle = ambientGlow;
-  ctx.fillRect(0, 0, CARD_SIZE, CARD_SIZE);
+    // Seamless borderless horizontal feather into solid CARD_BG well before the QR quiet margin
+    const fadeStartX = Math.round(g.imageWidth * 0.42);
+    const rightFade = ctx.createLinearGradient(fadeStartX, 0, g.imageFadeEndX, 0);
+    rightFade.addColorStop(0, 'rgba(22, 24, 29, 0)');
+    rightFade.addColorStop(0.55, 'rgba(22, 24, 29, 0.65)');
+    rightFade.addColorStop(0.86, 'rgba(22, 24, 29, 0.95)');
+    rightFade.addColorStop(1, CARD_BG);
+    ctx.fillStyle = rightFade;
+    ctx.fillRect(fadeStartX, 0, g.imageWidth - fadeStartX, g.height);
 
-  // 2. Outer dark-gold editorial frame
-  drawRoundedRect(ctx, 44, 44, CARD_SIZE - 88, CARD_SIZE - 88, 28);
-  ctx.fillStyle = 'rgba(34, 38, 47, 0.58)';
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(218, 165, 58, 0.38)';
-  ctx.stroke();
+    // Gentle top/bottom vignette to blend edges naturally
+    const topSoft = ctx.createLinearGradient(0, 0, 0, g.height * 0.16);
+    topSoft.addColorStop(0, 'rgba(22, 24, 29, 0.42)');
+    topSoft.addColorStop(1, 'rgba(22, 24, 29, 0)');
+    ctx.fillStyle = topSoft;
+    ctx.fillRect(0, 0, g.imageWidth, g.height * 0.16);
 
-  // Inner subtle corner accent line at top
-  const topAccent = ctx.createLinearGradient(96, 0, CARD_SIZE - 96, 0);
-  topAccent.addColorStop(0, 'rgba(229, 169, 60, 0.08)');
-  topAccent.addColorStop(0.5, 'rgba(229, 169, 60, 0.55)');
-  topAccent.addColorStop(1, 'rgba(229, 169, 60, 0.15)');
-  ctx.fillStyle = topAccent;
-  ctx.fillRect(96, 44, CARD_SIZE - 192, 4);
+    const bottomSoft = ctx.createLinearGradient(0, g.height * 0.84, 0, g.height);
+    bottomSoft.addColorStop(0, 'rgba(22, 24, 29, 0)');
+    bottomSoft.addColorStop(1, 'rgba(22, 24, 29, 0.5)');
+    ctx.fillStyle = bottomSoft;
+    ctx.fillRect(0, g.height * 0.84, g.imageWidth, g.height * 0.16);
+    ctx.restore();
+  } else {
+    const fallbackGlow = ctx.createRadialGradient(
+      g.imageWidth * 0.45,
+      g.height * 0.5,
+      20,
+      g.imageWidth * 0.45,
+      g.height * 0.5,
+      g.imageWidth * 0.9
+    );
+    fallbackGlow.addColorStop(0, 'rgba(229, 169, 60, 0.24)');
+    fallbackGlow.addColorStop(1, 'rgba(22, 24, 29, 0)');
+    ctx.fillStyle = fallbackGlow;
+    ctx.fillRect(0, 0, g.imageWidth, g.height);
+  }
 
-  // 3. Top Header: Flame motif + Brand + Motto (Right), Section badge (Left)
-  const rightEdge = CARD_SIZE - 104;
-  const leftEdge = 104;
+  // 3. RIGHT TOP: Brand lockup (flame motif + gold brand heading + motto)
+  const rightEdge = g.width - g.padRight;
+  const textLeftAboveQr = g.qrX;
+  const fullTextWidth = rightEdge - textLeftAboveQr;
 
-  // Flame badge container on top right
-  drawRoundedRect(ctx, rightEdge - 86, 102, 86, 86, 18);
-  ctx.fillStyle = '#16181D';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(218, 165, 58, 0.45)';
-  ctx.stroke();
-  drawFlameMotif(ctx, rightEdge - 43, 145, 0.92);
+  const flameRadius = Math.round(28 * g.brandScale);
+  drawFlameMotif(
+    ctx,
+    rightEdge - flameRadius,
+    g.brandTopY + flameRadius,
+    g.brandScale
+  );
 
-  // Brand name & motto
   ctx.direction = 'rtl';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
 
-  ctx.font = `700 40px ${FONT_FAMILY}`;
-  ctx.fillStyle = '#E5A93C';
-  ctx.fillText(SITE_INFO.brandName, rightEdge - 108, 142);
+  const brandTextX = rightEdge - flameRadius * 2 - 14;
+  ctx.font = `700 ${Math.round(34 * g.brandScale)}px ${FONT_FAMILY}`;
+  ctx.fillStyle = CARD_GOLD;
+  ctx.fillText(
+    SITE_INFO.brandName,
+    brandTextX,
+    g.brandTopY + Math.round(30 * g.brandScale)
+  );
 
-  ctx.font = `500 24px ${FONT_FAMILY}`;
+  ctx.font = `500 ${Math.round(19 * g.brandScale)}px ${FONT_FAMILY}`;
   ctx.fillStyle = '#B8BDC7';
-  ctx.fillText(SITE_INFO.motto, rightEdge - 108, 178);
+  ctx.fillText(
+    SITE_INFO.motto,
+    brandTextX,
+    g.brandTopY + Math.round(56 * g.brandScale)
+  );
 
-  // Section badge on top left
-  const badgeLabel =
-    payload.category && payload.category !== meta.label
-      ? `${meta.label} · ${payload.category}`
-      : meta.label;
-  ctx.font = `600 22px ${FONT_FAMILY}`;
-  const clippedBadge =
-    badgeLabel.length > 34 ? `${badgeLabel.slice(0, 33).trimEnd()}…` : badgeLabel;
-  const badgeMetrics = ctx.measureText(clippedBadge);
-  const badgeWidth = Math.min(badgeMetrics.width + 44, 420);
-  const badgeHeight = 48;
+  // 4. CENTER (left of text, right of image): Level 1 transparent-bg gold QR
+  drawLevel1GoldQrCode(ctx, payload.url, g.qrX, g.qrY, g.qrSize);
 
-  drawRoundedRect(ctx, leftEdge, 118, badgeWidth, badgeHeight, 12);
-  ctx.fillStyle = 'rgba(229, 169, 60, 0.12)';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(229, 169, 60, 0.35)';
-  ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#E5A93C';
-  ctx.fillText(clippedBadge, leftEdge + badgeWidth / 2, 118 + badgeHeight / 2 + 2);
-
-  // Header separator
-  ctx.strokeStyle = 'rgba(218, 165, 58, 0.22)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(leftEdge, 232);
-  ctx.lineTo(rightEdge, 232);
-  ctx.stroke();
-
-  // 4. Main Wrapped RTL Title
-  const contentWidth = rightEdge - leftEdge;
-  const titleFontSize = payload.title.length > 52 ? 50 : 58;
-  const titleLineHeight = Math.round(titleFontSize * 1.48);
-
+  // 5. RIGHT: Title (STRICTLY max 2 lines, extending above the QR to the image edge)
+  const titleFontSize =
+    payload.title.length > 48 ? g.titleSmallFontSize : g.titleFontSize;
   ctx.direction = 'rtl';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'top';
   ctx.font = `700 ${titleFontSize}px ${FONT_FAMILY}`;
   ctx.fillStyle = '#F3F4F6';
 
-  const titleLines = wrapRtlLines(ctx, payload.title, contentWidth, 3);
-  let cursorY = 290;
+  const titleLines = wrapFixedWidthRtlLines(ctx, payload.title, fullTextWidth, 2);
+  let cursorY = g.titleStartY;
   for (const line of titleLines) {
     ctx.fillText(line, rightEdge, cursorY);
-    cursorY += titleLineHeight;
+    cursorY += g.titleLineHeight;
   }
 
-  // Gold accent bar between title and excerpt
-  cursorY += 20;
-  ctx.fillStyle = '#E5A93C';
-  drawRoundedRect(ctx, rightEdge - 110, cursorY, 110, 6, 3);
+  // Subtle gold divider directly beneath title
+  cursorY += g.dividerGap;
+  ctx.fillStyle = CARD_GOLD;
+  drawRoundedRect(ctx, rightEdge - 84, cursorY, 84, 4, 2);
   ctx.fill();
-  cursorY += 44;
+  cursorY += g.summaryAfterDividerGap;
 
-  // 5. Short RTL Excerpt
-  const cleanExcerpt = payload.excerpt.replace(/\s+/g, ' ').trim();
-  if (cleanExcerpt) {
-    ctx.font = `400 32px ${FONT_FAMILY}`;
+  // 6. RIGHT: Summary flowing below title, extending to image edge above QR,
+  //    then flowing right of the QR downward to the QR's bottom edge
+  const cleanSummary = payload.excerpt.replace(/\s+/g, ' ').trim();
+  if (cleanSummary) {
+    ctx.font = `400 ${g.summaryFontSize}px ${FONT_FAMILY}`;
     ctx.fillStyle = '#C9CFD9';
-    const excerptLines = wrapRtlLines(ctx, cleanExcerpt, contentWidth, 5);
-    const excerptLineHeight = 56;
-    for (const line of excerptLines) {
-      if (cursorY + excerptLineHeight > 875) break;
-      ctx.fillText(line, rightEdge, cursorY);
-      cursorY += excerptLineHeight;
+
+    const qrRight = g.qrX + g.qrSize;
+    const qrBottom = g.qrY + g.qrSize;
+    const narrowWidth = rightEdge - (qrRight + g.qrTextGap);
+
+    const summaryLines = wrapSummaryAroundQr(
+      ctx,
+      cleanSummary,
+      cursorY,
+      g.summaryLineHeight,
+      fullTextWidth,
+      narrowWidth,
+      g.qrY - g.qrTopQuietGap,
+      qrBottom
+    );
+
+    for (const line of summaryLines) {
+      ctx.fillText(line.text, rightEdge, line.y);
     }
   }
-
-  // 6. Footer Bar (shulahx.com + brand motto)
-  const footerLineY = 906;
-  ctx.strokeStyle = 'rgba(218, 165, 58, 0.25)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(leftEdge, footerLineY);
-  ctx.lineTo(rightEdge, footerLineY);
-  ctx.stroke();
-
-  ctx.textBaseline = 'middle';
-  const footerMidY = 964;
-
-  // Right footer: Arabic brand + motto
-  ctx.direction = 'rtl';
-  ctx.textAlign = 'right';
-  ctx.font = `600 26px ${FONT_FAMILY}`;
-  ctx.fillStyle = '#B8BDC7';
-  ctx.fillText(`${SITE_INFO.brandName} · ${SITE_INFO.motto}`, rightEdge, footerMidY);
-
-  // Left footer: shulahx.com domain
-  ctx.direction = 'ltr';
-  ctx.textAlign = 'left';
-  ctx.font = `700 30px "IBM Plex Mono", monospace`;
-  ctx.fillStyle = '#E5A93C';
-  ctx.fillText(SITE_INFO.domain, leftEdge, footerMidY);
 
   return canvas;
 }
 
-export async function downloadInstagramCard(
-  payload: ShareItemPayload
+async function downloadCanvasPng(
+  canvas: HTMLCanvasElement,
+  filename: string
 ): Promise<boolean> {
-  const canvas = await generateInstagramCardCanvas(payload);
-  const safeSlug = (payload.fileSlug || 'card')
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  const filename = `shulahx-${safeSlug || 'instagram'}.png`;
-
   const triggerDownload = (href: string, revokeAfter?: () => void) => {
     const link = document.createElement('a');
     link.href = href;
@@ -351,4 +549,28 @@ export async function downloadInstagramCard(
       }
     }
   });
+}
+
+function buildSafeFilename(slug: string | undefined, suffix: string): string {
+  const safeSlug = (slug || 'card')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `shulahx-${safeSlug || 'card'}-${suffix}.png`;
+}
+
+/** On-demand 1080x1080 Instagram card PNG download */
+export async function downloadInstagramCard(
+  payload: ShareItemPayload
+): Promise<boolean> {
+  const canvas = await generateShareCardCanvas(payload, 'instagram');
+  return downloadCanvasPng(canvas, buildSafeFilename(payload.fileSlug, 'instagram'));
+}
+
+/** On-demand 1200x630 Facebook card PNG download */
+export async function downloadFacebookCard(
+  payload: ShareItemPayload
+): Promise<boolean> {
+  const canvas = await generateShareCardCanvas(payload, 'facebook');
+  return downloadCanvasPng(canvas, buildSafeFilename(payload.fileSlug, 'facebook'));
 }

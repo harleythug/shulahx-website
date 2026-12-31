@@ -1,13 +1,51 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import {
   getSortedLessons,
   LESSON_ARTICLES,
   STORY_STATIONS,
 } from '../data/content';
+import {
+  getArticleCardImage,
+  getArticleInlineImages,
+  type ArticleInlineImage,
+} from '../data/articleImages';
 import { getReadArticleSlugs, markArticleAsRead } from '../utils/readArticles';
 import { containsMihdaq, MihdaqText } from '../components/MihdaqText';
 import { ShareBar } from '../components/ShareBar';
+
+function EditorialFigure({
+  image,
+  floatSide,
+}: {
+  image: ArticleInlineImage;
+  floatSide: 'left' | 'right';
+}) {
+  const floatClasses =
+    floatSide === 'left'
+      ? 'md:float-left md:mr-6'
+      : 'md:float-right md:ml-6';
+  const aspectClass = image.aspectClass ?? 'aspect-[4/3]';
+
+  return (
+    <figure
+      className={`float-none w-full max-w-sm mx-auto my-5 md:clear-both md:w-[44%] md:max-w-[310px] md:mx-0 md:mt-1.5 md:mb-4 ${floatClasses}`}
+    >
+      <div
+        className={`${aspectClass} w-full overflow-hidden rounded-lg bg-[#16181D]`}
+      >
+        <img
+          src={image.src}
+          alt={image.alt}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover block"
+        />
+      </div>
+    </figure>
+  );
+}
 
 interface LessonsViewProps {
   onNavigate: (path: string) => void;
@@ -149,6 +187,8 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
   ];
 
   const sharePath = `/lessons/${article.slug}`;
+  const inlineImages = getArticleInlineImages(article.slug);
+  const articleCardImage = getArticleCardImage(article.slug);
 
   useEffect(() => {
     markArticleAsRead(article.slug);
@@ -197,35 +237,73 @@ export function LessonDetailView({ slug, onNavigate }: LessonDetailViewProps) {
         excerpt={article.summary}
         path={sharePath}
         category={article.category}
+        imageUrl={articleCardImage}
         fileSlug={article.slug}
       />
 
       <div className="space-y-10">
-        {article.sections.map((sec, idx) => (
-          <section key={idx} className="space-y-4">
-            {sec.heading && (
-              <h2 className="text-xl sm:text-2xl font-bold text-[#E5A93C] leading-snug">
-                <MihdaqText text={sec.heading} />
-              </h2>
-            )}
-            <div className="space-y-4 text-base sm:text-[17px] text-[#F3F4F6] leading-9">
-              {sec.paragraphs.map((p, pIdx) => (
-                <p key={pIdx}>
-                  <MihdaqText text={p} />
-                </p>
-              ))}
-            </div>
-            {sec.points && sec.points.length > 0 && (
-              <ul className="bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-5 sm:p-6 space-y-3 text-sm sm:text-base text-[#F3F4F6] leading-8 list-disc list-inside">
-                {sec.points.map((pt, ptIdx) => (
-                  <li key={ptIdx}>
-                    <MihdaqText text={pt} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
+        {article.sections.map((sec, idx) => {
+          const sectionImages = inlineImages.filter(
+            (img) => img.inSectionIndex === idx
+          );
+
+          return (
+            <section key={idx} className="flow-root space-y-4">
+              {sec.heading && (
+                <h2 className="text-xl sm:text-2xl font-bold text-[#E5A93C] leading-snug">
+                  <MihdaqText text={sec.heading} />
+                </h2>
+              )}
+              <div className="flow-root text-base sm:text-[17px] text-[#F3F4F6] leading-9">
+                {sectionImages.map((img, imgIdx) => {
+                  const globalIdx = inlineImages.indexOf(img);
+                  return (
+                    <EditorialFigure
+                      key={`s-${idx}-img-${imgIdx}`}
+                      image={img}
+                      floatSide={globalIdx % 2 === 0 ? 'right' : 'left'}
+                    />
+                  );
+                })}
+                {sec.paragraphs.map((p, pIdx) => {
+                  const paraImages =
+                    idx === 0
+                      ? inlineImages.filter(
+                          (img) => img.beforeParagraphIndex === pIdx
+                        )
+                      : [];
+
+                  return (
+                    <Fragment key={pIdx}>
+                      {paraImages.map((img, imgIdx) => {
+                        const globalIdx = inlineImages.indexOf(img);
+                        return (
+                          <EditorialFigure
+                            key={`p-${pIdx}-img-${imgIdx}`}
+                            image={img}
+                            floatSide={globalIdx % 2 === 0 ? 'right' : 'left'}
+                          />
+                        );
+                      })}
+                      <p className="mb-4 last:mb-0">
+                        <MihdaqText text={p} />
+                      </p>
+                    </Fragment>
+                  );
+                })}
+              </div>
+              {sec.points && sec.points.length > 0 && (
+                <ul className="clear-both bg-[#22262F] border border-[rgba(218,165,58,0.25)] rounded-xl p-5 sm:p-6 space-y-3 text-sm sm:text-base text-[#F3F4F6] leading-8 list-disc list-inside">
+                  {sec.points.map((pt, ptIdx) => (
+                    <li key={ptIdx}>
+                      <MihdaqText text={pt} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
       </div>
 
       {/* Previous / Next Article Navigation */}

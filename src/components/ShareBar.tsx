@@ -7,8 +7,13 @@ import {
   Instagram,
 } from 'lucide-react';
 import { copyTextToClipboard } from '../utils/clipboard';
-import { downloadInstagramCard } from '../utils/instagramCard';
 import {
+  downloadFacebookCard,
+  downloadInstagramCard,
+} from '../utils/instagramCard';
+import {
+  buildFacebookShareCaption,
+  buildFacebookSharerUrl,
   buildInstagramCaption,
   buildXIntentUrl,
   buildXShareText,
@@ -23,6 +28,8 @@ export interface ShareBarProps {
   excerpt: string;
   path: string;
   category?: string;
+  tags?: string[];
+  imageUrl?: string;
   fileSlug?: string;
   compact?: boolean;
 }
@@ -33,11 +40,15 @@ export function ShareBar({
   excerpt,
   path,
   category,
+  tags,
+  imageUrl,
   fileSlug,
   compact = false,
 }: ShareBarProps) {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [busyCard, setBusyCard] = useState<'instagram' | 'facebook' | null>(
+    null
+  );
   const timerRef = useRef<number | null>(null);
 
   const canonicalUrl = buildCanonicalUrl(path);
@@ -47,10 +58,13 @@ export function ShareBar({
     excerpt,
     url: canonicalUrl,
     category,
+    tags,
+    imageUrl,
     fileSlug,
   };
 
   const xIntentUrl = buildXIntentUrl(payload);
+  const facebookSharerUrl = buildFacebookSharerUrl(payload);
 
   const showTemporaryStatus = (message: string) => {
     setStatusMessage(message);
@@ -64,10 +78,18 @@ export function ShareBar({
   };
 
   const handleXShareClick = async () => {
-    // Automatic clipboard fallback in case new-tab navigation is blocked by an embedded frame or browser setting
+    // Automatic clipboard fallback if new-tab navigation is blocked
     const copied = await copyTextToClipboard(buildXShareText(payload));
     if (copied && typeof window !== 'undefined' && window.self !== window.top) {
       showTemporaryStatus('تم نسخ منشور X احتياطياً');
+    }
+  };
+
+  const handleFacebookShareClick = async () => {
+    const caption = buildFacebookShareCaption(payload);
+    const copied = await copyTextToClipboard(caption);
+    if (copied) {
+      showTemporaryStatus('تم تجهيز ونسخ نص فيسبوك');
     }
   };
 
@@ -80,21 +102,34 @@ export function ShareBar({
   };
 
   const handleDownloadInstagramImage = async () => {
-    if (isDownloading) return;
-    setIsDownloading(true);
+    if (busyCard !== null) return;
+    setBusyCard('instagram');
     try {
       const ok = await downloadInstagramCard(payload);
       if (ok) {
-        showTemporaryStatus('تم تحميل الصورة');
+        showTemporaryStatus('تم تحميل صورة إنستغرام');
       }
     } finally {
-      setIsDownloading(false);
+      setBusyCard(null);
+    }
+  };
+
+  const handleDownloadFacebookImage = async () => {
+    if (busyCard !== null) return;
+    setBusyCard('facebook');
+    try {
+      const ok = await downloadFacebookCard(payload);
+      if (ok) {
+        showTemporaryStatus('تم تحميل صورة فيسبوك');
+      }
+    } finally {
+      setBusyCard(null);
     }
   };
 
   const baseButtonClass = compact
     ? 'inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:text-[#E5A93C] rounded-md transition-colors min-w-0 max-w-full cursor-pointer'
-    : 'inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 text-xs font-medium text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:text-[#E5A93C] rounded-lg transition-colors min-w-0 max-w-full cursor-pointer';
+    : 'inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 px-2.5 md:px-2 py-2 text-xs md:text-[11px] font-medium text-[#F3F4F6] bg-[#16181D] border border-[rgba(218,165,58,0.25)] hover:border-[#E5A93C] hover:text-[#E5A93C] rounded-lg transition-colors min-w-0 whitespace-nowrap cursor-pointer';
 
   return (
     <div
@@ -103,14 +138,14 @@ export function ShareBar({
       className={
         compact
           ? 'w-full max-w-full overflow-hidden bg-[#16181D]/60 border border-[rgba(218,165,58,0.2)] rounded-lg p-2 space-y-2'
-          : 'w-full max-w-full overflow-hidden bg-[#22262F]/80 border border-[rgba(218,165,58,0.22)] rounded-xl px-3.5 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3'
+          : 'w-full max-w-full overflow-hidden bg-[#22262F]/80 border border-[rgba(218,165,58,0.22)] rounded-xl px-3 sm:px-3.5 py-2.5 space-y-2'
       }
     >
       <div
         className={
           compact
             ? 'flex flex-wrap items-center gap-1.5 w-full'
-            : 'w-full sm:w-auto flex flex-wrap items-center gap-2 min-w-0'
+            : 'w-full flex flex-wrap md:flex-nowrap items-center md:justify-between gap-1.5 min-w-0'
         }
       >
         <a
@@ -132,6 +167,38 @@ export function ShareBar({
           <span className="truncate">مشاركة على X</span>
         </a>
 
+        <a
+          href={facebookSharerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={handleFacebookShareClick}
+          className={baseButtonClass}
+          title="مشاركة على فيسبوك"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-3.5 h-3.5 text-[#E5A93C] shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.5V21h3.3z" />
+          </svg>
+          <span className="truncate">مشاركة على فيسبوك</span>
+        </a>
+
+        <button
+          type="button"
+          onClick={handleDownloadFacebookImage}
+          disabled={busyCard !== null}
+          className={`${baseButtonClass} disabled:opacity-60`}
+          title="تحميل صورة فيسبوك (1200×630)"
+        >
+          <Download className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {busyCard === 'facebook' ? 'جاري التجهيز...' : 'صورة فيسبوك'}
+          </span>
+        </button>
+
         <button
           type="button"
           onClick={handleCopyInstagramCaption}
@@ -145,13 +212,13 @@ export function ShareBar({
         <button
           type="button"
           onClick={handleDownloadInstagramImage}
-          disabled={isDownloading}
+          disabled={busyCard !== null}
           className={`${baseButtonClass} disabled:opacity-60`}
-          title="تحميل صورة إنستغرام"
+          title="تحميل صورة إنستغرام (1080×1080)"
         >
           <Download className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" aria-hidden="true" />
           <span className="truncate">
-            {isDownloading ? 'جاري التجهيز...' : 'تحميل صورة إنستغرام'}
+            {busyCard === 'instagram' ? 'جاري التجهيز...' : 'تحميل صورة إنستغرام'}
           </span>
         </button>
 
@@ -165,7 +232,7 @@ export function ShareBar({
           <Instagram className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" aria-hidden="true" />
           <span className="truncate">فتح إنستغرام</span>
           {!compact && (
-            <ExternalLink className="w-3 h-3 text-[#B8BDC7] shrink-0" aria-hidden="true" />
+            <ExternalLink className="w-3 h-3 text-[#B8BDC7] shrink-0 md:hidden" aria-hidden="true" />
           )}
         </a>
       </div>
