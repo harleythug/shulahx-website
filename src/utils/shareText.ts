@@ -243,6 +243,21 @@ export function buildLinkedInSharerUrl(payload: ShareItemPayload): string {
   )}`;
 }
 
+/**
+ * Clean WhatsApp share text: strictly excerpt + URL with zero hashtags.
+ */
+export function buildWhatsAppShareText(payload: ShareItemPayload): string {
+  const cleanExcerpt = truncateText(payload.excerpt, 240);
+  const lead = cleanExcerpt || truncateText(payload.title, 120);
+  return `${lead}\n\n${payload.url}`;
+}
+
+export function buildWhatsAppUrl(payload: ShareItemPayload): string {
+  return `https://wa.me/?text=${encodeURIComponent(
+    buildWhatsAppShareText(payload)
+  )}`;
+}
+
 export function buildInstagramCaption(payload: ShareItemPayload): string {
   const meta = SECTION_SHARE_META[payload.section];
   const hashtags = buildTopicHashtags(payload).join(' ');

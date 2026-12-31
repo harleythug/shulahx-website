@@ -7,7 +7,12 @@ import cardArtLearning from '../assets/images/card_art_learning_1798731439854.jp
 import cardArtSea from '../assets/images/card_art_sea_1798731444401.jpg';
 import cardArtTech from '../assets/images/card_art_tech_1798731444289.jpg';
 
-export type ShareCardVariant = 'instagram' | 'facebook' | 'linkedin' | 'x';
+export type ShareCardVariant =
+  | 'instagram'
+  | 'facebook'
+  | 'linkedin'
+  | 'whatsapp'
+  | 'x';
 type ShareCardFormat = 'square' | 'landscape';
 export type ShareCardTopic =
   | 'leadership'
@@ -1068,6 +1073,38 @@ function buildSafeFilename(slug: string | undefined, suffix: string): string {
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return `shulahx-${safeSlug || 'card'}-${suffix}.png`;
+}
+
+/**
+ * Generates an on-demand PNG File for native Web Share API attachment (zero download).
+ */
+export async function generateShareCardFile(
+  payload: ShareItemPayload,
+  variant: ShareCardVariant
+): Promise<File | null> {
+  if (typeof File === 'undefined') {
+    return null;
+  }
+  const canvas = await generateShareCardCanvas(payload, variant);
+  const filename = buildSafeFilename(payload.fileSlug, variant);
+
+  return new Promise<File | null>((resolve) => {
+    if (typeof canvas.toBlob !== 'function') {
+      resolve(null);
+      return;
+    }
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        resolve(null);
+        return;
+      }
+      try {
+        resolve(new File([blob], filename, { type: 'image/png' }));
+      } catch {
+        resolve(null);
+      }
+    }, 'image/png');
+  });
 }
 
 /** Unified on-demand share card PNG download for any social channel */
